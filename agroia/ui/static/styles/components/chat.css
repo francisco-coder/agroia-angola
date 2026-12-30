@@ -1,0 +1,430 @@
+/* ==========================================================================
+   COMPONENT: EXPRESSIVE GROUP CHAT (.ds-chat-app / .ds-chat-bubble)
+   Inclui:
+   1. .ds-avatar-cluster — Colagem orgânica de avatares + Selo Starburst ("JB")
+      + Emblemas de status / adesivos expressivos
+   2. .ds-chat-app / .ds-chat-topbar / .ds-chat-surface — Top bar navy &
+      superfície de conversação escura arredondada no topo
+   3. .ds-chat-group & .ds-chat-bubble — Agrupamento dinâmico de cantos
+      (:first-child, :last-child, cauda direcional e espaço de 3px)
+   4. Variantes cromáticas por participante (Incoming A, Incoming B, Outgoing)
+   5. Composer Bar em cápsula (.ds-chat-composer) e Shared Album Card
+   ========================================================================== */
+
+/* --------------------------------------------------------------------------
+   1. SHELL PRINCIPAL DO CHAT MOBILE (.ds-chat-app)
+   -------------------------------------------------------------------------- */
+.ds-chat-app {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-height: 0;
+  background-color: var(--ds-surface-card);
+  color: var(--ds-ink-primary);
+  font-family: var(--ds-font-sans);
+}
+
+.ds-chat-topbar {
+  padding: 2px 12px 12px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+}
+
+.ds-chat-topbar__row {
+  width: 100%;
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.ds-chat-topbar__actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+}
+
+.ds-chat-topbar .ds-icon-btn {
+  --_fg: var(--ds-ink-primary);
+}
+
+.ds-chat-title-btn {
+  appearance: none;
+  border: none;
+  background: transparent;
+  padding: 2px 10px;
+  border-radius: var(--ds-radius-pill);
+  color: var(--ds-ink-primary);
+  font-family: var(--ds-font-sans);
+  font-size: 13px;
+  font-weight: 500;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  cursor: pointer;
+  transition: background-color var(--ds-duration-fast) var(--ds-ease-standard);
+}
+
+.ds-chat-title-btn:hover {
+  background-color: rgba(var(--ds-state-ink-on-light), var(--ds-state-hover-opacity));
+}
+
+.ds-chat-title-btn:focus-visible {
+  outline: var(--ds-focus-ring-width) solid var(--ds-focus-ring-color);
+  outline-offset: 2px;
+}
+
+.ds-chat-title-btn .ds-icon {
+  width: 13px;
+  height: 13px;
+  color: var(--ds-ink-secondary);
+}
+
+/* --------------------------------------------------------------------------
+   2. EXPRESSIVE AVATAR CLUSTER (.ds-avatar-cluster)
+   -------------------------------------------------------------------------- */
+.ds-avatar-cluster {
+  position: relative;
+  width: 146px;
+  height: 74px;
+  flex-shrink: 0;
+  margin-top: 2px;
+}
+
+.ds-cluster-av {
+  position: absolute;
+  border-radius: 50%;
+  background-color: var(--ds-surface-tonal);
+  background-repeat: no-repeat;
+  background-size: cover;
+  background-position: center;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--ds-font-sans);
+  font-weight: 700;
+  color: #0f1224;
+  user-select: none;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.28);
+}
+
+/* Mapeamento de quadrantes 2x2 para sprite de retratos (zoom 224% oculta linhas divisórias) */
+.ds-cluster-av--sprite {
+  background-size: 224% 224%;
+}
+
+.ds-cluster-av--q1 {
+  background-position: 6% 6%;
+}
+
+.ds-cluster-av--q2 {
+  background-position: 94% 6%;
+}
+
+.ds-cluster-av--q3 {
+  background-position: 6% 94%;
+}
+
+.ds-cluster-av--q4 {
+  background-position: 94% 94%;
+}
+
+/* Selo Starburst 10 Pontas ("JB") via SVG Mask vetorial */
+.ds-avatar--starburst {
+  border-radius: 0;
+  box-shadow: none;
+  filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.28));
+  -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cpath fill='%23000' d='M50 4 L58.5 14.5 L71.5 10.5 L74.5 23.8 L88 25 L85 38 L96 45 L87.5 55.5 L93.5 67.5 L81 73 L81 86.5 L67.5 85.5 L61.5 97.5 L50 90 L38.5 97.5 L32.5 85.5 L19 86.5 L19 73 L6.5 67.5 L12.5 55.5 L4 45 L15 38 L12 25 L25.5 23.8 L28.5 10.5 L41.5 14.5 Z'/%3E%3C/svg%3E");
+  mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cpath fill='%23000' d='M50 4 L58.5 14.5 L71.5 10.5 L74.5 23.8 L88 25 L85 38 L96 45 L87.5 55.5 L93.5 67.5 L81 73 L81 86.5 L67.5 85.5 L61.5 97.5 L50 90 L38.5 97.5 L32.5 85.5 L19 86.5 L19 73 L6.5 67.5 L12.5 55.5 L4 45 L15 38 L12 25 L25.5 23.8 L28.5 10.5 L41.5 14.5 Z'/%3E%3C/svg%3E");
+  -webkit-mask-size: contain;
+  mask-size: contain;
+  -webkit-mask-repeat: no-repeat;
+  mask-repeat: no-repeat;
+  -webkit-mask-position: center;
+  mask-position: center;
+}
+
+.ds-cluster-sticker {
+  position: absolute;
+  width: 17px;
+  height: 17px;
+  border-radius: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.35);
+}
+
+.ds-cluster-sticker svg {
+  width: 11px;
+  height: 11px;
+}
+
+/* --------------------------------------------------------------------------
+   3. ÁREA DE MENSAGENS (.ds-chat-surface) & AGRUPAMENTO DE BOLHAS
+   -------------------------------------------------------------------------- */
+.ds-chat-surface {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  background-color: var(--ds-chat-surface-dark, var(--ds-surface-elevated));
+  border-radius: 26px 26px 0 0;
+  overflow: hidden;
+}
+
+.ds-chat-scroll {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 16px 12px 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.ds-chat-group {
+  display: flex;
+  flex-direction: column;
+  position: relative;
+}
+
+.ds-chat-group--incoming {
+  align-items: flex-start;
+  padding-left: 34px;
+}
+
+.ds-chat-group--outgoing {
+  align-items: flex-end;
+  padding-left: 38px;
+}
+
+.ds-chat-group__avatar {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  background-repeat: no-repeat;
+  background-size: 224% 224%;
+  background-color: var(--ds-surface-tonal);
+  flex-shrink: 0;
+}
+
+.ds-chat-group__sender {
+  font-size: 11px;
+  font-weight: 500;
+  color: var(--ds-ink-secondary);
+  margin: 0 0 4px 10px;
+  line-height: 1.1;
+}
+
+.ds-chat-group__stack {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  width: 100%;
+}
+
+.ds-chat-group--incoming .ds-chat-group__stack {
+  align-items: flex-start;
+}
+
+.ds-chat-group--outgoing .ds-chat-group__stack {
+  align-items: flex-end;
+}
+
+/* Bolha Individual (.ds-chat-bubble) — Geometria Expressive com Cauda Dinâmica */
+.ds-chat-bubble {
+  --_bubble-bg: var(--ds-chat-incoming-a-bg, var(--ds-surface-tonal));
+  --_bubble-fg: var(--ds-chat-incoming-a-fg, var(--ds-ink-primary));
+
+  max-width: 100%;
+  padding: 9px 14px;
+  background-color: var(--_bubble-bg);
+  color: var(--_bubble-fg);
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 1.36;
+  letter-spacing: -0.005em;
+  word-break: break-word;
+  animation: ds-chat-pop 200ms var(--ds-ease-spring);
+}
+
+@keyframes ds-chat-pop {
+  from {
+    opacity: 0;
+    transform: translateY(6px) scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+/* Incoming (A - Lavanda / B - Cerulean) */
+.ds-chat-group--incoming .ds-chat-bubble {
+  border-radius: 20px 20px 20px 4px;
+}
+
+.ds-chat-group--incoming .ds-chat-bubble:first-child:not(:last-child) {
+  border-radius: 20px 20px 20px 5px;
+}
+
+.ds-chat-group--incoming .ds-chat-bubble:not(:first-child):not(:last-child) {
+  border-radius: 5px 20px 20px 5px;
+}
+
+.ds-chat-group--incoming .ds-chat-bubble:last-child:not(:first-child) {
+  border-radius: 5px 20px 20px 4px;
+}
+
+.ds-chat-bubble--incoming-alt {
+  --_bubble-bg: var(--ds-chat-incoming-b-bg, var(--ds-neutral-700));
+  --_bubble-fg: var(--ds-chat-incoming-b-fg, #ffffff);
+}
+
+/* Outgoing (Ciano Elétrico — conectadas em bloco com costura de 5px) */
+.ds-chat-group--outgoing .ds-chat-bubble {
+  --_bubble-bg: var(--ds-chat-outgoing-bg, var(--ds-surface-strong));
+  --_bubble-fg: var(--ds-chat-outgoing-fg, var(--ds-ink-on-strong));
+  border-radius: 20px 20px 4px 20px;
+}
+
+.ds-chat-group--outgoing .ds-chat-bubble:first-child:not(:last-child) {
+  border-radius: 20px 20px 5px 20px;
+}
+
+.ds-chat-group--outgoing .ds-chat-bubble:not(:first-child):not(:last-child) {
+  border-radius: 20px 5px 5px 20px;
+}
+
+.ds-chat-group--outgoing .ds-chat-bubble:last-child:not(:first-child) {
+  border-radius: 20px 5px 4px 20px;
+}
+
+/* Card de Álbum Compartilhado dentro da Thread */
+.ds-chat-album {
+  margin-top: 4px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 10px;
+  border-radius: 16px;
+  border: 1px solid var(--ds-border-subtle);
+  background-color: var(--ds-surface-elevated);
+  color: var(--ds-ink-primary);
+  cursor: pointer;
+  width: min(230px, 100%);
+  text-align: left;
+  transition: background-color var(--ds-duration-fast) var(--ds-ease-standard);
+}
+
+.ds-chat-album:hover {
+  background-color: var(--ds-surface-tonal);
+}
+
+.ds-chat-album__thumbs {
+  display: flex;
+  align-items: center;
+  flex-shrink: 0;
+}
+
+.ds-chat-album__thumb {
+  width: 28px;
+  height: 28px;
+  border-radius: 8px;
+  object-fit: cover;
+  border: 1.5px solid var(--ds-chat-surface-dark, #000000);
+}
+
+.ds-chat-album__thumb + .ds-chat-album__thumb {
+  margin-left: -10px;
+}
+
+.ds-chat-album__info {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.ds-chat-album__title {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--ds-ink-primary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.ds-chat-album__meta {
+  font-size: 10.5px;
+  color: var(--ds-ink-muted);
+}
+
+/* --------------------------------------------------------------------------
+   4. QUICK REPLIES & BARRA DE COMPOSIÇÃO (COMPOSER)
+   -------------------------------------------------------------------------- */
+.ds-chat-replies {
+  display: flex;
+  gap: 6px;
+  padding: 4px 12px 6px;
+  overflow-x: auto;
+  scrollbar-width: none;
+  flex-shrink: 0;
+}
+
+.ds-chat-replies::-webkit-scrollbar {
+  display: none;
+}
+
+.ds-chat-composer {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px 2px;
+  flex-shrink: 0;
+}
+
+.ds-chat-composer__pill {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  height: 40px;
+  padding: 0 6px 0 12px;
+  border-radius: var(--ds-radius-pill);
+  background-color: var(--ds-surface-elevated);
+  border: 1px solid var(--ds-border-subtle);
+}
+
+.ds-chat-composer__input {
+  flex: 1;
+  min-width: 0;
+  border: none;
+  background: transparent;
+  color: var(--ds-ink-primary);
+  font-family: var(--ds-font-sans);
+  font-size: 13px;
+  outline: none;
+}
+
+.ds-chat-composer__input::placeholder {
+  color: var(--ds-ink-muted);
+}
+
+.ds-chat-surface .ds-device-frame__home-bar {
+  margin: 10px auto 8px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ds-chat-bubble {
+    animation: none;
+  }
+}

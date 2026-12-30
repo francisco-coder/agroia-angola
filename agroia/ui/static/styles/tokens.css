@@ -1,0 +1,357 @@
+/* ==========================================================================
+   DESIGN SYSTEM — TOKENS ESTRUTURAIS (NEUTROS)
+   Nota: Paleta intencionalmente acromática/neutra nesta fase para focar em
+   anatomia, hierarquia de ênfase, geometria, densidade e microinterações.
+   ========================================================================== */
+
+:root {
+  /* Tipografia */
+  --ds-font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto,
+    Helvetica, Arial, sans-serif;
+  --ds-font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco,
+    Consolas, monospace;
+
+  /* Escala Neutra Base (Estrutura sem decisão de cores de marca) */
+  --ds-neutral-0: #ffffff;
+  --ds-neutral-50: #fafafa;
+  --ds-neutral-100: #f4f4f5;
+  --ds-neutral-150: #ececee;
+  --ds-neutral-200: #e4e4e7;
+  --ds-neutral-300: #d4d4d8;
+  --ds-neutral-400: #a1a1aa;
+  --ds-neutral-500: #71717a;
+  --ds-neutral-600: #52525b;
+  --ds-neutral-700: #3f3f46;
+  --ds-neutral-800: #27272a;
+  --ds-neutral-900: #18181b;
+  --ds-neutral-950: #09090b;
+
+  /* Papéis Semânticos Neutros (Prontos para receber tema colorido no futuro) */
+  --ds-surface-canvas: var(--ds-neutral-50);
+  --ds-surface-card: var(--ds-neutral-0);
+  --ds-surface-elevated: var(--ds-neutral-50);
+  --ds-surface-tonal: var(--ds-neutral-200);
+  --ds-surface-tonal-active: var(--ds-neutral-300);
+  --ds-surface-strong: var(--ds-neutral-900);
+
+  --ds-ink-primary: var(--ds-neutral-900);
+  --ds-ink-secondary: var(--ds-neutral-600);
+  --ds-ink-muted: var(--ds-neutral-500);
+  --ds-ink-on-strong: var(--ds-neutral-0);
+  --ds-ink-disabled: rgba(24, 24, 27, 0.38);
+  --ds-accent-ink: var(--ds-neutral-900);
+
+  --ds-border-subtle: var(--ds-neutral-200);
+  --ds-border-default: var(--ds-neutral-300);
+  --ds-border-strong: var(--ds-neutral-500);
+  --ds-border-disabled: rgba(24, 24, 27, 0.12);
+
+  --ds-surface-disabled: rgba(24, 24, 27, 0.08);
+
+  /* Camadas de Estado (State Layers) */
+  --ds-state-ink-on-light: 24, 24, 27;
+  --ds-state-ink-on-dark: 255, 255, 255;
+  --ds-state-hover-opacity: 0.08;
+  --ds-state-focus-opacity: 0.1;
+  --ds-state-press-opacity: 0.14;
+
+  /* Anel de Foco Acessível */
+  --ds-focus-ring-color: var(--ds-neutral-900);
+  --ds-focus-ring-width: 2px;
+  --ds-focus-ring-offset: 2px;
+
+  /* Elevação (Sombras multicamada mais nítidas e naturais que o MD3 padrão) */
+  --ds-shadow-1: 0 1px 2px rgba(9, 9, 11, 0.06), 0 1px 3px rgba(9, 9, 11, 0.1);
+  --ds-shadow-2: 0 2px 4px rgba(9, 9, 11, 0.06), 0 4px 12px rgba(9, 9, 11, 0.1);
+  --ds-shadow-3: 0 4px 8px rgba(9, 9, 11, 0.08), 0 10px 24px rgba(9, 9, 11, 0.12);
+  --ds-shadow-4: 0 8px 16px rgba(9, 9, 11, 0.1), 0 16px 32px rgba(9, 9, 11, 0.14);
+
+  /* Geometria / Formas (Shapes) */
+  --ds-radius-xs: 6px;
+  --ds-radius-sm: 8px;
+  --ds-radius-md: 12px;
+  --ds-radius-lg: 16px;
+  --ds-radius-xl: 28px;
+  --ds-radius-pill: 9999px;
+
+  /* Shape ativo dos botões comuns (alterável globalmente via data-shape) */
+  --ds-btn-shape-radius: var(--ds-radius-pill);
+
+  /* Multiplicador de Densidade (1 = Padrão MD3 40px, <1 = Desktop denso, >1 = Touch amplo) */
+  --ds-density-scale: 1;
+
+  /* Motion & Física de Interação */
+  --ds-ease-standard: cubic-bezier(0.2, 0, 0, 1);
+  --ds-ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+  --ds-duration-fast: 120ms;
+  --ds-duration-normal: 200ms;
+  --ds-duration-slow: 320ms;
+}
+
+/* Modificadores Globais de Densidade (Superando a rigidez touch-only do MD3) */
+[data-density='compact'] {
+  --ds-density-scale: 0.82;
+}
+
+[data-density='default'] {
+  --ds-density-scale: 1;
+}
+
+[data-density='spacious'] {
+  --ds-density-scale: 1.15;
+}
+
+/* Modificadores Globais de Shape */
+[data-shape='pill'] {
+  --ds-btn-shape-radius: var(--ds-radius-pill);
+}
+
+[data-shape='rounded'] {
+  --ds-btn-shape-radius: var(--ds-radius-sm);
+}
+
+[data-shape='sharp'] {
+  --ds-btn-shape-radius: 4px;
+}
+
+/* Camada de Temas (Design Tokens Semânticos — Escopo Global ou por Container) */
+[data-theme='neutral'] {
+  --ds-surface-canvas: var(--ds-neutral-50);
+  --ds-surface-card: var(--ds-neutral-0);
+  --ds-surface-elevated: var(--ds-neutral-50);
+  --ds-surface-tonal: var(--ds-neutral-200);
+  --ds-surface-tonal-active: var(--ds-neutral-300);
+  --ds-surface-strong: var(--ds-neutral-900);
+  --ds-ink-primary: var(--ds-neutral-900);
+  --ds-ink-secondary: var(--ds-neutral-600);
+  --ds-ink-muted: var(--ds-neutral-500);
+  --ds-ink-on-strong: var(--ds-neutral-0);
+  --ds-accent-ink: var(--ds-neutral-900);
+  --ds-border-subtle: var(--ds-neutral-200);
+  --ds-border-default: var(--ds-neutral-300);
+  --ds-border-strong: var(--ds-neutral-500);
+  --ds-focus-ring-color: var(--ds-neutral-900);
+}
+
+/* Tema MD3 Expressive: Lavender (Recriação fiel da Vitrine) */
+[data-theme='lavender'] {
+  --ds-surface-canvas: #efe7fe;
+  --ds-surface-card: #e4d7fd;
+  --ds-surface-elevated: #ece1fe;
+  --ds-surface-tonal: #d2bcfa;
+  --ds-surface-tonal-active: #c2a5f8;
+  --ds-surface-strong: #4b3984;
+
+  --ds-ink-primary: #171226;
+  --ds-ink-secondary: #2e2646;
+  --ds-ink-muted: #51476b;
+  --ds-ink-on-strong: #ffffff;
+  --ds-accent-ink: #55409c;
+
+  --ds-border-subtle: rgba(75, 57, 132, 0.16);
+  --ds-border-default: rgba(75, 57, 132, 0.28);
+  --ds-border-strong: #4b3984;
+  --ds-focus-ring-color: #4b3984;
+  --ds-state-ink-on-light: 75, 57, 132;
+}
+
+/* Tema MD3 Expressive: Botanical Sage */
+[data-theme='sage'] {
+  --ds-surface-canvas: #edf5ef;
+  --ds-surface-card: #dfece3;
+  --ds-surface-elevated: #e8f2eb;
+  --ds-surface-tonal: #c4dccb;
+  --ds-surface-tonal-active: #afd0b9;
+  --ds-surface-strong: #23533b;
+
+  --ds-ink-primary: #10241a;
+  --ds-ink-secondary: #264234;
+  --ds-ink-muted: #466454;
+  --ds-ink-on-strong: #ffffff;
+  --ds-accent-ink: #23533b;
+
+  --ds-border-subtle: rgba(35, 83, 59, 0.16);
+  --ds-border-default: rgba(35, 83, 59, 0.28);
+  --ds-border-strong: #23533b;
+  --ds-focus-ring-color: #23533b;
+  --ds-state-ink-on-light: 35, 83, 59;
+}
+
+/* Tema MD3 Expressive: Electric Indigo + Acid Lime (Player Serafina) */
+[data-theme='electric-indigo'] {
+  --ds-surface-canvas: #554ee6;
+  --ds-surface-card: #635bf2;
+  --ds-surface-elevated: rgba(20, 15, 88, 0.24);
+  --ds-surface-tonal: rgba(255, 255, 255, 0.16);
+  --ds-surface-tonal-active: rgba(255, 255, 255, 0.26);
+  --ds-surface-strong: #f4fb7b;
+
+  --ds-ink-primary: #ffffff;
+  --ds-ink-secondary: rgba(255, 255, 255, 0.82);
+  --ds-ink-muted: rgba(255, 255, 255, 0.66);
+  --ds-ink-on-strong: #4740c6;
+  --ds-accent-ink: #f4fb7b;
+
+  --ds-border-subtle: rgba(255, 255, 255, 0.16);
+  --ds-border-default: rgba(255, 255, 255, 0.28);
+  --ds-border-strong: #f4fb7b;
+  --ds-focus-ring-color: #f4fb7b;
+  --ds-state-ink-on-light: 255, 255, 255;
+  --ds-device-bar-color: rgba(255, 255, 255, 0.8);
+  --ds-device-statusbar-ink: #0f0d1c;
+}
+
+/* Tema MD3 Expressive Dark: Midnight Chat (Music night out) */
+[data-theme='midnight-chat'] {
+  --ds-surface-canvas: #061828;
+  --ds-surface-card: #08233c;
+  --ds-surface-elevated: #0d2133;
+  --ds-surface-tonal: #14334e;
+  --ds-surface-tonal-active: #1b4366;
+  --ds-surface-strong: #05aeff;
+
+  --ds-ink-primary: #f2f7fc;
+  --ds-ink-secondary: #a8b9c9;
+  --ds-ink-muted: #7f94a8;
+  --ds-ink-on-strong: #031b29;
+  --ds-accent-ink: #05aeff;
+
+  --ds-chat-surface-dark: #000000;
+  --ds-chat-incoming-a-bg: #9c9eff;
+  --ds-chat-incoming-a-fg: #0e0d22;
+  --ds-chat-incoming-b-bg: #00679a;
+  --ds-chat-incoming-b-fg: #ffffff;
+  --ds-chat-outgoing-bg: #05aeff;
+  --ds-chat-outgoing-fg: #031b29;
+
+  --ds-border-subtle: rgba(255, 255, 255, 0.12);
+  --ds-border-default: rgba(255, 255, 255, 0.22);
+  --ds-border-strong: #05aeff;
+  --ds-focus-ring-color: #05aeff;
+  --ds-state-ink-on-light: 255, 255, 255;
+  --ds-device-bar-color: rgba(255, 255, 255, 0.78);
+  --ds-device-statusbar-ink: #ffffff;
+}
+
+/* Tema MD3 Expressive Dark: Plum Studio (Photo Editor Verbena) */
+[data-theme='plum-studio'] {
+  --ds-surface-canvas: #0d0b10;
+  --ds-surface-card: #141117;
+  --ds-surface-elevated: #221d28;
+  --ds-surface-tonal: #d0befb;
+  --ds-surface-tonal-active: #bfa7fa;
+  --ds-surface-strong: #4c3484;
+
+  --ds-ink-primary: #f2ecf8;
+  --ds-ink-secondary: #c9bfd4;
+  --ds-ink-muted: #93899e;
+  --ds-ink-on-strong: #ffffff;
+  --ds-ink-on-tonal: #35216b;
+  --ds-accent-ink: #d0befb;
+  --ds-tool-active-bg: #463e52;
+
+  --ds-border-subtle: rgba(255, 255, 255, 0.12);
+  --ds-border-default: rgba(255, 255, 255, 0.22);
+  --ds-border-strong: #d0befb;
+  --ds-focus-ring-color: #d0befb;
+  --ds-state-ink-on-light: 255, 255, 255;
+  --ds-device-bar-color: rgba(255, 255, 255, 0.88);
+  --ds-device-statusbar-ink: #ffffff;
+}
+
+/* Tema MD3 Expressive Light: Blush Editorial (E-Commerce Flow Shirt Blouse) */
+[data-theme='blush-editorial'] {
+  --ds-surface-canvas: #f6dcf2;
+  --ds-surface-card: #fff9fc;
+  --ds-surface-elevated: #f6edf4;
+  --ds-surface-tonal: #f4d1f0;
+  --ds-surface-tonal-active: #ecc0e7;
+  --ds-surface-strong: #2c1429;
+  --ds-basket-bg: #f6c4ef;
+
+  --ds-ink-primary: #1f161e;
+  --ds-ink-secondary: #5c4d5a;
+  --ds-ink-muted: #847582;
+  --ds-ink-on-strong: #ffffff;
+  --ds-ink-on-tonal: #2c1429;
+  --ds-accent-ink: #2c1429;
+
+  --ds-border-subtle: rgba(44, 20, 41, 0.12);
+  --ds-border-default: rgba(44, 20, 41, 0.24);
+  --ds-border-strong: #2c1429;
+  --ds-focus-ring-color: #2c1429;
+  --ds-state-ink-on-light: 44, 20, 41;
+  --ds-device-bezel-color: #cfc2cd;
+  --ds-device-bar-color: #1f161e;
+  --ds-device-statusbar-ink: #1f161e;
+}
+
+/* Tema MD3 Expressive Light: Reply Lilac (Canonical List-Detail Email Workspace) */
+[data-theme='reply-lilac'] {
+  --ds-surface-canvas: #fef7ff;
+  --ds-surface-card: #ffffff;
+  --ds-surface-elevated: #f8f2fa;
+  --ds-surface-tonal: #f5eff7;
+  --ds-surface-tonal-active: #e2e0f9;
+  --ds-surface-strong: #5b43a8;
+
+  --ds-reply-fab-bg: #c8b3fd;
+  --ds-reply-fab-fg: #2f2057;
+  --ds-reply-nav-active-bg: #e2e0f9;
+  --ds-reply-nav-active-fg: #262742;
+  --ds-reply-selected-bg: #c8b3fd;
+  --ds-reply-selected-fg: #241748;
+  --ds-reply-selected-muted: rgba(36, 23, 72, 0.74);
+  --ds-reply-brand-ink: #474c1c;
+
+  --ds-ink-primary: #1d1b20;
+  --ds-ink-secondary: #49454f;
+  --ds-ink-muted: #6e6875;
+  --ds-ink-on-strong: #ffffff;
+  --ds-ink-on-tonal: #1d1b20;
+  --ds-accent-ink: #5b43a8;
+
+  --ds-border-subtle: rgba(73, 69, 79, 0.12);
+  --ds-border-default: rgba(73, 69, 79, 0.22);
+  --ds-border-strong: #5b43a8;
+  --ds-focus-ring-color: #5b43a8;
+  --ds-state-ink-on-light: 29, 27, 32;
+  --ds-device-bezel-color: #cbc4cf;
+  --ds-device-bar-color: #1d1b20;
+  --ds-device-statusbar-ink: #1d1b20;
+}
+
+/* Tema MD3 Expressive: Atelier Iris (Fiel ao layout MD3 Expressive da Vitrine JobSeeker) */
+[data-theme='emerald-talent'],
+[data-theme='atelier-iris'] {
+  --ds-surface-canvas: #f2edf4;
+  --ds-surface-card: #ffffff;
+  --ds-surface-elevated: #faf4fb;
+  --ds-surface-tonal: #e8e5f8;
+  --ds-surface-tonal-active: #dcd7f4;
+  --ds-surface-strong: #575466;
+
+  --ds-atelier-fab-bg: #65558f;
+  --ds-atelier-fab-fg: #ffffff;
+  --ds-atelier-ring: #65558f;
+  --ds-atelier-search-bg: #f5eff7;
+  --ds-atelier-inspector-bg: #fbf6fd;
+  --ds-atelier-page-card-bg: #faf7fc;
+  --ds-talent-online: #16a34a;
+
+  --ds-ink-primary: #1d1b20;
+  --ds-ink-secondary: #49454f;
+  --ds-ink-muted: #726d79;
+  --ds-ink-on-strong: #ffffff;
+  --ds-ink-on-tonal: #2d2a3d;
+  --ds-accent-ink: #65558f;
+
+  --ds-border-subtle: rgba(87, 84, 102, 0.12);
+  --ds-border-default: rgba(87, 84, 102, 0.22);
+  --ds-border-strong: #65558f;
+  --ds-focus-ring-color: #65558f;
+  --ds-state-ink-on-light: 29, 27, 32;
+  --ds-device-bezel-color: #cfc8d4;
+  --ds-device-bar-color: #1d1b20;
+  --ds-device-statusbar-ink: #1d1b20;
+}

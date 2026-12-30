@@ -1,0 +1,13 @@
+services:
+  - type: web
+    name: agroia-angola
+    runtime: docker
+    plan: free
+    dockerfilePath: ./Dockerfile
+    envVars:
+      - key: AGROIA_LLM_PROVIDER
+        value: gemini
+      - key: AGROIA_LLM_MODEL
+        value: gemini-2.5-flash
+      - key: GEMINI_API_KEY
+        sync: false

@@ -1,0 +1,315 @@
+/* ==========================================================================
+   BASE & SHOWCASE LAYOUT
+   Reset mínimo seguro e estilos exclusivos da documentação/amostra.
+   ========================================================================== */
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+}
+
+body {
+  margin: 0;
+  font-family: var(--ds-font-sans);
+  background-color: var(--ds-surface-canvas);
+  color: var(--ds-ink-primary);
+  line-height: 1.5;
+  font-size: 14px;
+}
+
+/* Utilitário para ícones SVG inline */
+.ds-icon {
+  display: inline-block;
+  width: 1em;
+  height: 1em;
+  flex-shrink: 0;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.85;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  vertical-align: middle;
+}
+
+.ds-icon--fill {
+  fill: currentColor;
+  stroke: none;
+}
+
+/* ==========================================================================
+   ESTILOS DA PÁGINA DE AMOSTRA (SHOWCASE)
+   ========================================================================== */
+
+.showcase-header {
+  position: sticky;
+  top: 0;
+  z-index: 50;
+  background-color: rgba(250, 250, 250, 0.88);
+  background-color: color-mix(in srgb, var(--ds-surface-canvas) 88%, transparent);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border-bottom: 1px solid var(--ds-border-subtle);
+}
+
+.showcase-header__inner {
+  max-width: 1120px;
+  margin: 0 auto;
+  padding: 14px 24px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.showcase-brand {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.showcase-brand__title {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.showcase-badge {
+  font-size: 11px;
+  font-weight: 600;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background-color: var(--ds-neutral-200);
+  color: var(--ds-neutral-700);
+  letter-spacing: 0.02em;
+}
+
+.showcase-brand__subtitle {
+  margin: 0;
+  font-size: 12px;
+  color: var(--ds-ink-secondary);
+}
+
+.showcase-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 16px;
+}
+
+.showcase-control-group {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.showcase-control-label {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--ds-ink-secondary);
+}
+
+.showcase-main {
+  max-width: 1120px;
+  margin: 0 auto;
+  padding: 32px 24px 96px;
+  display: flex;
+  flex-direction: column;
+  gap: 32px;
+}
+
+.showcase-section {
+  background-color: var(--ds-surface-card);
+  border: 1px solid var(--ds-border-subtle);
+  border-radius: var(--ds-radius-lg);
+  padding: 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.showcase-section__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  padding-bottom: 14px;
+  border-bottom: 1px solid var(--ds-border-subtle);
+}
+
+.showcase-section__title {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 700;
+  letter-spacing: -0.015em;
+}
+
+.showcase-section__tag {
+  font-family: var(--ds-font-mono);
+  font-size: 11px;
+  color: var(--ds-ink-muted);
+  background: var(--ds-neutral-100);
+  padding: 3px 8px;
+  border-radius: 6px;
+  border: 1px solid var(--ds-border-subtle);
+}
+
+.showcase-section__desc {
+  margin: 0;
+  font-size: 13px;
+  color: var(--ds-ink-secondary);
+  max-width: 72ch;
+}
+
+.showcase-grid {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.showcase-row {
+  display: grid;
+  grid-template-columns: 180px 1fr;
+  align-items: center;
+  gap: 16px;
+  padding: 10px 0;
+}
+
+.showcase-row + .showcase-row {
+  border-top: 1px dashed var(--ds-border-subtle);
+}
+
+.showcase-row__label {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.showcase-row__name {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--ds-ink-primary);
+}
+
+.showcase-row__meta {
+  font-size: 11px;
+  color: var(--ds-ink-muted);
+}
+
+.showcase-row__items {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+}
+
+/* Fundo sutil com padrão de pontos para evidenciar o Elevated Button e transparências */
+.showcase-surface-pattern {
+  background-color: var(--ds-neutral-100);
+  background-image: radial-gradient(var(--ds-neutral-300) 1px, transparent 1px);
+  background-size: 14px 14px;
+  padding: 16px;
+  border-radius: var(--ds-radius-md);
+  border: 1px solid var(--ds-border-subtle);
+}
+
+.showcase-log {
+  font-family: var(--ds-font-mono);
+  font-size: 12px;
+  color: var(--ds-ink-secondary);
+  background: var(--ds-neutral-100);
+  border: 1px solid var(--ds-border-subtle);
+  border-radius: var(--ds-radius-sm);
+  padding: 10px 14px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+/* Navegação entre páginas únicas de componentes */
+.showcase-nav {
+  max-width: 1120px;
+  margin: 0 auto;
+  padding: 0 24px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  border-top: 1px solid var(--ds-border-subtle);
+  overflow-x: auto;
+}
+
+.showcase-nav__link {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 10px 12px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--ds-ink-secondary);
+  text-decoration: none;
+  white-space: nowrap;
+  transition: color var(--ds-duration-fast) var(--ds-ease-standard);
+}
+
+.showcase-nav__link:hover {
+  color: var(--ds-ink-primary);
+}
+
+.showcase-nav__link[aria-current='page'] {
+  color: var(--ds-ink-primary);
+}
+
+.showcase-nav__link[aria-current='page']::after {
+  content: '';
+  position: absolute;
+  left: 8px;
+  right: 8px;
+  bottom: 0;
+  height: 2px;
+  background-color: var(--ds-surface-strong);
+  border-radius: 2px 2px 0 0;
+}
+
+.showcase-split {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+  gap: 24px;
+  align-items: start;
+}
+
+.showcase-card-box {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.showcase-card-box__label {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--ds-ink-secondary);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+@media (max-width: 720px) {
+  .showcase-row {
+    grid-template-columns: 1fr;
+    gap: 10px;
+  }
+}

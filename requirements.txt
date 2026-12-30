@@ -1,0 +1,7 @@
+# Dependências de runtime da AgroIA Angola
+# Instalação: pip install -r requirements.txt
+fastapi>=0.115
+uvicorn>=0.30
+pydantic>=2.0
+numpy>=1.24
+gradio>=5.0

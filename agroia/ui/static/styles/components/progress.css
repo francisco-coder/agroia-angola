@@ -1,0 +1,861 @@
+/* ==========================================================================
+   COMPONENT: LOADING & PROGRESS (MD3 Complete + Expressive + SuperSet)
+   Inclui:
+   1. Linear Progress (Determinate + Stop Indicator, Indeterminate, Buffer, Wavy)
+   2. Circular Progress (Determinate + Center Value, Indeterminate, Wavy)
+   3. MD3 Expressive Loading Indicator (Shape-Morphing Contained & Uncontained)
+   4. Skeleton Loaders (Text, Avatar, Card, Table + Loaded Transition)
+   5. Multi-Segment / Stacked Progress Bar (Contrast + Textures)
+   6. Step Progress / Stepper (Horizontal & Vertical)
+   7. Scoped Loading Overlay (Container Backdrop + Anti-Flicker)
+   ========================================================================== */
+
+/* --------------------------------------------------------------------------
+   1. LINEAR PROGRESS INDICATORS (.ds-progress-linear)
+   -------------------------------------------------------------------------- */
+.ds-progress-linear {
+  --_height: calc(4px * var(--ds-density-scale));
+  --_value: 0;
+  --_buffer: 0;
+  --_radius: var(--ds-btn-shape-radius);
+
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  width: 100%;
+}
+
+.ds-progress-linear--xs {
+  --_height: calc(2px * var(--ds-density-scale));
+}
+
+.ds-progress-linear--sm {
+  --_height: calc(4px * var(--ds-density-scale));
+}
+
+.ds-progress-linear--md {
+  --_height: calc(8px * var(--ds-density-scale));
+}
+
+.ds-progress-linear--lg {
+  --_height: calc(14px * var(--ds-density-scale));
+}
+
+.ds-progress-linear__meta {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  font-size: 13px;
+}
+
+.ds-progress-linear__label {
+  font-weight: 600;
+  color: var(--ds-ink-primary);
+}
+
+.ds-progress-linear__status {
+  font-size: 12px;
+  color: var(--ds-ink-secondary);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Trilha Determinate com Gap e Stop Indicator (Spec MD3) */
+.ds-progress-linear__track {
+  position: relative;
+  width: 100%;
+  height: var(--_height);
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  overflow: hidden;
+  border-radius: var(--_radius);
+}
+
+.ds-progress-linear__track--no-gap {
+  gap: 0;
+  background-color: var(--ds-neutral-200);
+}
+
+.ds-progress-linear__fill {
+  position: relative;
+  height: 100%;
+  width: calc(var(--_value) * 1%);
+  min-width: 0;
+  background-color: var(--ds-surface-strong);
+  border-radius: var(--_radius);
+  flex-shrink: 0;
+  transition: width 220ms var(--ds-ease-standard);
+}
+
+.ds-progress-linear[data-value='0'] .ds-progress-linear__fill {
+  display: none;
+}
+
+.ds-progress-linear[data-value='0'] .ds-progress-linear__track {
+  gap: 0;
+}
+
+.ds-progress-linear__remainder {
+  position: relative;
+  flex: 1;
+  height: 100%;
+  background-color: var(--ds-neutral-200);
+  border-radius: var(--_radius);
+  min-width: 0;
+}
+
+/* Stop indicator (ponto no final da trilha MD3) */
+.ds-progress-linear__remainder::after {
+  content: '';
+  position: absolute;
+  right: 0;
+  top: 50%;
+  width: var(--_height);
+  height: var(--_height);
+  max-width: 6px;
+  max-height: 6px;
+  border-radius: 50%;
+  background-color: var(--_stop-color, var(--ds-surface-strong));
+  transform: translateY(-50%);
+}
+
+.ds-progress-linear[data-value='100'] .ds-progress-linear__remainder {
+  display: none;
+}
+
+/* Estado Concluído / Erro */
+.ds-progress-linear.is-success .ds-progress-linear__fill {
+  background-color: var(--ds-neutral-900);
+}
+
+.ds-progress-linear.is-error .ds-progress-linear__fill {
+  background-color: var(--ds-neutral-600);
+  background-image: repeating-linear-gradient(
+    -45deg,
+    transparent,
+    transparent 4px,
+    rgba(255, 255, 255, 0.25) 4px,
+    rgba(255, 255, 255, 0.25) 8px
+  );
+}
+
+/* Linear Indeterminate (Dois segmentos com velocidades assimétricas MD3) */
+.ds-progress-linear__track--indeterminate {
+  display: block;
+  background-color: var(--ds-neutral-200);
+}
+
+.ds-progress-linear__bar {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  background-color: var(--ds-surface-strong);
+  border-radius: var(--_radius);
+  will-change: left, right;
+}
+
+.ds-progress-linear__bar--1 {
+  animation: ds-linear-indet-1 2s cubic-bezier(0.65, 0.815, 0.735, 0.395) infinite;
+}
+
+.ds-progress-linear__bar--2 {
+  animation: ds-linear-indet-2 2s cubic-bezier(0.165, 0.84, 0.44, 1) 1.15s infinite;
+}
+
+@keyframes ds-linear-indet-1 {
+  0% {
+    left: -35%;
+    right: 100%;
+  }
+  60% {
+    left: 100%;
+    right: -90%;
+  }
+  100% {
+    left: 100%;
+    right: -90%;
+  }
+}
+
+@keyframes ds-linear-indet-2 {
+  0% {
+    left: -200%;
+    right: 100%;
+  }
+  60% {
+    left: 107%;
+    right: -8%;
+  }
+  100% {
+    left: 107%;
+    right: -8%;
+  }
+}
+
+/* Linear Buffer (Progresso + Pré-carregamento) */
+.ds-progress-linear__track--buffer {
+  display: block;
+  background-color: transparent;
+}
+
+.ds-progress-linear__buffer-bg {
+  position: absolute;
+  inset: 0;
+  background-image: radial-gradient(var(--ds-neutral-400) 1.25px, transparent 1.25px);
+  background-size: 8px 8px;
+  background-position: 0 center;
+  opacity: 0.7;
+  animation: ds-buffer-dots 800ms linear infinite;
+}
+
+.ds-progress-linear__buffer-bar {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: calc(var(--_buffer) * 1%);
+  background-color: var(--ds-neutral-300);
+  border-radius: var(--_radius);
+  transition: width 240ms var(--ds-ease-standard);
+}
+
+.ds-progress-linear__track--buffer .ds-progress-linear__fill {
+  position: relative;
+  z-index: 1;
+}
+
+@keyframes ds-buffer-dots {
+  from {
+    background-position: 0 center;
+  }
+  to {
+    background-position: -8px center;
+  }
+}
+
+/* Linear Wavy (MD3 Expressive) */
+.ds-progress-wavy {
+  position: relative;
+  width: 100%;
+  height: 12px;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.ds-progress-wavy__active {
+  position: relative;
+  height: 12px;
+  width: calc(var(--_value, 60) * 1%);
+  overflow: hidden;
+  color: var(--ds-surface-strong);
+  transition: width 220ms var(--ds-ease-standard);
+}
+
+.ds-progress-wavy__svg {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: calc(100% + 24px);
+  min-width: 600px;
+  height: 12px;
+  animation: ds-wavy-scroll 950ms linear infinite;
+}
+
+.ds-progress-wavy__track {
+  flex: 1;
+  height: 4px;
+  border-radius: var(--ds-radius-pill);
+  background-color: var(--ds-neutral-200);
+  position: relative;
+}
+
+.ds-progress-wavy__track::after {
+  content: '';
+  position: absolute;
+  right: 0;
+  top: 50%;
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background-color: var(--ds-surface-strong);
+  transform: translateY(-50%);
+}
+
+.ds-progress-linear[data-value='0'] .ds-progress-wavy {
+  gap: 0;
+}
+
+.ds-progress-linear[data-value='0'] .ds-progress-wavy__active {
+  display: none;
+}
+
+.ds-progress-linear[data-value='100'] .ds-progress-wavy__track {
+  display: none;
+}
+
+@keyframes ds-wavy-scroll {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(-24px);
+  }
+}
+
+/* Wavy Indeterminate */
+.ds-progress-wavy--indeterminate {
+  overflow: hidden;
+  border-radius: var(--ds-radius-pill);
+}
+
+.ds-progress-wavy--indeterminate .ds-progress-wavy__track-full {
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 4px;
+  background-color: var(--ds-neutral-200);
+  border-radius: var(--ds-radius-pill);
+}
+
+.ds-progress-wavy--indeterminate .ds-progress-wavy__runner {
+  position: absolute;
+  top: 0;
+  height: 12px;
+  width: 48%;
+  overflow: hidden;
+  color: var(--ds-surface-strong);
+  animation: ds-wavy-runner 1.6s var(--ds-ease-standard) infinite;
+}
+
+@keyframes ds-wavy-runner {
+  0% {
+    left: -48%;
+  }
+  100% {
+    left: 100%;
+  }
+}
+
+/* --------------------------------------------------------------------------
+   2. CIRCULAR PROGRESS INDICATORS (.ds-progress-circular)
+   -------------------------------------------------------------------------- */
+.ds-progress-circular {
+  --_size: calc(40px * var(--ds-density-scale));
+  --_stroke: 4;
+  --_value: 0;
+
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--_size);
+  height: var(--_size);
+  color: var(--ds-surface-strong);
+  flex-shrink: 0;
+}
+
+.ds-progress-circular--sm {
+  --_size: calc(24px * var(--ds-density-scale));
+  --_stroke: 4.5;
+}
+
+.ds-progress-circular--md {
+  --_size: calc(40px * var(--ds-density-scale));
+}
+
+.ds-progress-circular--lg {
+  --_size: calc(56px * var(--ds-density-scale));
+}
+
+.ds-progress-circular--xl {
+  --_size: calc(76px * var(--ds-density-scale));
+  --_stroke: 3.5;
+}
+
+.ds-progress-circular__svg {
+  width: 100%;
+  height: 100%;
+  transform: rotate(-90deg);
+}
+
+.ds-progress-circular__track {
+  fill: none;
+  stroke: var(--ds-neutral-200);
+  stroke-width: var(--_stroke);
+  stroke-linecap: round;
+}
+
+.ds-progress-circular__fill {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: var(--_stroke);
+  stroke-linecap: round;
+  transition: stroke-dasharray 240ms var(--ds-ease-standard), stroke-dashoffset 240ms var(--ds-ease-standard);
+}
+
+/* Indeterminate Circular (Rotação + contração harmônica MD3) */
+.ds-progress-circular--indeterminate .ds-progress-circular__svg {
+  animation: ds-spin-linear 1.4s linear infinite;
+}
+
+.ds-progress-circular--indeterminate .ds-progress-circular__fill {
+  stroke-dasharray: 1 100;
+  stroke-dashoffset: 0;
+  animation: ds-circular-arc 1.4s ease-in-out infinite;
+}
+
+@keyframes ds-spin-linear {
+  to {
+    transform: rotate(270deg);
+  }
+}
+
+@keyframes ds-circular-arc {
+  0% {
+    stroke-dasharray: 2 100;
+    stroke-dashoffset: 0;
+  }
+  50% {
+    stroke-dasharray: 72 100;
+    stroke-dashoffset: -18;
+  }
+  100% {
+    stroke-dasharray: 72 100;
+    stroke-dashoffset: -98;
+  }
+}
+
+/* Circular Wavy (MD3 Expressive) */
+.ds-progress-circular--wavy .ds-progress-circular__svg {
+  animation: ds-spin-full 2.8s linear infinite;
+}
+
+@keyframes ds-spin-full {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* Label Central / Ícone de Estado no Circular */
+.ds-progress-circular__label {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 13px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  color: var(--ds-ink-primary);
+}
+
+.ds-progress-circular--lg .ds-progress-circular__label {
+  font-size: 12px;
+}
+
+/* --------------------------------------------------------------------------
+   3. MD3 EXPRESSIVE LOADING INDICATOR (Shape Morphing)
+   -------------------------------------------------------------------------- */
+.ds-morph-loader {
+  --_size: calc(48px * var(--ds-density-scale));
+
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--_size);
+  height: var(--_size);
+  color: var(--ds-surface-strong);
+  flex-shrink: 0;
+}
+
+.ds-morph-loader--sm {
+  --_size: calc(36px * var(--ds-density-scale));
+}
+
+.ds-morph-loader--lg {
+  --_size: calc(64px * var(--ds-density-scale));
+}
+
+.ds-morph-loader--contained {
+  border-radius: 50%;
+  background-color: var(--ds-surface-tonal);
+  padding: 10px;
+}
+
+.ds-morph-loader--contained-strong {
+  border-radius: 50%;
+  background-color: var(--ds-surface-strong);
+  color: var(--ds-ink-on-strong);
+  padding: 10px;
+}
+
+.ds-morph-loader__svg {
+  width: 100%;
+  height: 100%;
+  animation: ds-spin-full 4.2s linear infinite;
+}
+
+.ds-morph-loader__shape {
+  fill: currentColor;
+}
+
+/* --------------------------------------------------------------------------
+   4. SKELETON LOADERS (SuperSet além do MD3)
+   -------------------------------------------------------------------------- */
+.ds-skeleton {
+  position: relative;
+  overflow: hidden;
+  background-color: var(--ds-neutral-200);
+  border-radius: var(--ds-btn-shape-radius);
+}
+
+[data-shape='pill'] .ds-skeleton--rect,
+[data-shape='pill'] .ds-skeleton--card {
+  border-radius: var(--ds-radius-md);
+}
+
+.ds-skeleton::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  transform: translateX(-100%);
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(255, 255, 255, 0.65) 50%,
+    transparent 100%
+  );
+  animation: ds-shimmer 1.5s ease-in-out infinite;
+}
+
+@keyframes ds-shimmer {
+  100% {
+    transform: translateX(100%);
+  }
+}
+
+.ds-skeleton--text {
+  height: 12px;
+  width: 100%;
+}
+
+.ds-skeleton--heading {
+  height: 20px;
+  width: 60%;
+}
+
+.ds-skeleton--avatar {
+  width: calc(44px * var(--ds-density-scale));
+  height: calc(44px * var(--ds-density-scale));
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.ds-skeleton--rect {
+  width: 100%;
+  height: 120px;
+}
+
+.ds-skeleton-card {
+  border: 1px solid var(--ds-border-subtle);
+  border-radius: var(--ds-radius-md);
+  padding: 16px;
+  background-color: var(--ds-surface-card);
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.ds-skeleton-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.ds-skeleton-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  flex: 1;
+}
+
+/* --------------------------------------------------------------------------
+   5. MULTI-SEGMENT / STACKED PROGRESS BAR (SuperSet)
+   Usa contraste neutro + padrões de textura para acessibilidade sem cores.
+   -------------------------------------------------------------------------- */
+.ds-progress-stacked {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  width: 100%;
+}
+
+.ds-progress-stacked__track {
+  display: flex;
+  align-items: stretch;
+  gap: 2px;
+  width: 100%;
+  height: calc(12px * var(--ds-density-scale));
+  padding: 2px;
+  background-color: var(--ds-neutral-150);
+  border: 1px solid var(--ds-border-subtle);
+  border-radius: var(--ds-btn-shape-radius);
+  overflow: hidden;
+}
+
+.ds-progress-stacked__seg {
+  height: 100%;
+  border-radius: 3px;
+  transition: width 260ms var(--ds-ease-standard);
+}
+
+.ds-progress-stacked__seg--1 {
+  background-color: var(--ds-neutral-900);
+}
+
+.ds-progress-stacked__seg--2 {
+  background-color: var(--ds-neutral-600);
+}
+
+.ds-progress-stacked__seg--3 {
+  background-color: var(--ds-neutral-400);
+  background-image: repeating-linear-gradient(
+    -45deg,
+    transparent,
+    transparent 3px,
+    rgba(255, 255, 255, 0.38) 3px,
+    rgba(255, 255, 255, 0.38) 6px
+  );
+}
+
+.ds-progress-stacked__legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+  font-size: 12px;
+  color: var(--ds-ink-secondary);
+}
+
+.ds-progress-stacked__legend-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.ds-progress-stacked__swatch {
+  width: 10px;
+  height: 10px;
+  border-radius: 2px;
+  display: inline-block;
+}
+
+/* --------------------------------------------------------------------------
+   6. STEP PROGRESS / STEPPER (Horizontal & Vertical — SuperSet)
+   -------------------------------------------------------------------------- */
+.ds-stepper {
+  display: flex;
+  align-items: flex-start;
+  width: 100%;
+  gap: 0;
+}
+
+.ds-step {
+  flex: 1;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 8px;
+}
+
+.ds-step__rail {
+  position: relative;
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* Linhas conectoras esquerda/direita */
+.ds-step__rail::before,
+.ds-step__rail::after {
+  content: '';
+  flex: 1;
+  height: 2px;
+  background-color: var(--ds-neutral-200);
+  transition: background-color var(--ds-duration-normal) var(--ds-ease-standard);
+}
+
+.ds-step:first-child .ds-step__rail::before,
+.ds-step:last-child .ds-step__rail::after {
+  visibility: hidden;
+}
+
+.ds-step.is-completed .ds-step__rail::before,
+.ds-step.is-completed .ds-step__rail::after,
+.ds-step.is-active .ds-step__rail::before {
+  background-color: var(--ds-surface-strong);
+}
+
+.ds-step__node {
+  width: calc(28px * var(--ds-density-scale));
+  height: calc(28px * var(--ds-density-scale));
+  margin: 0 8px;
+  border-radius: 50%;
+  border: 1.5px solid var(--ds-border-default);
+  background-color: var(--ds-surface-card);
+  color: var(--ds-ink-muted);
+  font-size: 12px;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  transition: all var(--ds-duration-normal) var(--ds-ease-standard);
+}
+
+.ds-step.is-completed .ds-step__node {
+  background-color: var(--ds-surface-strong);
+  border-color: var(--ds-surface-strong);
+  color: var(--ds-ink-on-strong);
+}
+
+.ds-step.is-active .ds-step__node {
+  border-color: var(--ds-surface-strong);
+  background-color: var(--ds-surface-tonal);
+  color: var(--ds-ink-primary);
+  box-shadow: 0 0 0 3px rgba(24, 24, 27, 0.1);
+}
+
+.ds-step.is-error .ds-step__node {
+  border-color: var(--ds-neutral-900);
+  border-style: dashed;
+  color: var(--ds-ink-primary);
+}
+
+.ds-step__label {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--ds-ink-secondary);
+  padding: 0 6px;
+}
+
+.ds-step.is-active .ds-step__label,
+.ds-step.is-completed .ds-step__label {
+  color: var(--ds-ink-primary);
+}
+
+.ds-step__sub {
+  font-size: 11px;
+  color: var(--ds-ink-muted);
+}
+
+/* Vertical Stepper */
+.ds-stepper--vertical {
+  flex-direction: column;
+}
+
+.ds-stepper--vertical .ds-step {
+  flex-direction: row;
+  align-items: stretch;
+  text-align: left;
+  gap: 12px;
+  width: 100%;
+}
+
+.ds-stepper--vertical .ds-step__rail {
+  width: auto;
+  flex-direction: column;
+}
+
+.ds-stepper--vertical .ds-step__rail::before {
+  display: none;
+}
+
+.ds-stepper--vertical .ds-step__rail::after {
+  width: 2px;
+  min-height: 24px;
+  margin: 4px 0;
+}
+
+.ds-stepper--vertical .ds-step__node {
+  margin: 0;
+}
+
+.ds-stepper--vertical .ds-step__content {
+  padding-bottom: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+/* --------------------------------------------------------------------------
+   7. SCOPED CONTAINER LOADING OVERLAY (SuperSet)
+   -------------------------------------------------------------------------- */
+.ds-loading-scope {
+  position: relative;
+  border: 1px solid var(--ds-border-subtle);
+  border-radius: var(--ds-radius-md);
+  background-color: var(--ds-surface-card);
+  padding: 18px;
+  overflow: hidden;
+}
+
+.ds-loading-overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 10;
+  background-color: rgba(255, 255, 255, 0.78);
+  backdrop-filter: blur(3px);
+  -webkit-backdrop-filter: blur(3px);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity var(--ds-duration-fast) var(--ds-ease-standard);
+}
+
+.ds-loading-scope[aria-busy='true'] .ds-loading-overlay {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.ds-loading-overlay__text {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--ds-ink-primary);
+}
+
+/* --------------------------------------------------------------------------
+   ACESSIBILIDADE: REDUCED MOTION
+   -------------------------------------------------------------------------- */
+@media (prefers-reduced-motion: reduce) {
+  .ds-progress-linear__bar--1,
+  .ds-progress-linear__bar--2,
+  .ds-progress-wavy__svg,
+  .ds-progress-wavy--indeterminate .ds-progress-wavy__runner,
+  .ds-progress-circular--indeterminate .ds-progress-circular__svg,
+  .ds-progress-circular--indeterminate .ds-progress-circular__fill,
+  .ds-progress-circular--wavy .ds-progress-circular__svg,
+  .ds-morph-loader__svg,
+  .ds-progress-linear__buffer-bg {
+    animation: none !important;
+  }
+
+  .ds-skeleton::after {
+    animation: none;
+    transform: none;
+    background: rgba(255, 255, 255, 0.25);
+  }
+}

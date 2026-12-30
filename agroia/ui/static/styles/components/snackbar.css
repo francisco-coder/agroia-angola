@@ -1,0 +1,372 @@
+/* ==========================================================================
+   COMPONENT: SNACKBARS (MD3 Complete + SuperSet Extensions)
+   Inclui:
+   1. MD3 Single-line, Two-line & Longer-Action Stacked Snackbars
+   2. MD3 Inverse Surface (Escuro) + SuperSet Light/Elevated Variant
+   3. SuperSet: 6 posições no viewport, Modo Stacked Deck vs Queue (MD3)
+   4. SuperSet: Auto-dismiss Progress Bar com Pause-on-Hover/Focus
+   5. SuperSet: Swipe-to-Dismiss (Pointer Events 1:1)
+   6. SuperSet: Promise / Async State (Loading -> Success / Error in-place)
+   ========================================================================== */
+
+/* --------------------------------------------------------------------------
+   1. VIEWPORT REGION / HOST (.ds-snackbar-region)
+   -------------------------------------------------------------------------- */
+.ds-snackbar-region {
+  position: fixed;
+  z-index: 1200;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 20px;
+  pointer-events: none;
+  max-width: min(440px, calc(100vw - 24px));
+  width: 100%;
+}
+
+/* 6 Posições configuráveis */
+.ds-snackbar-region[data-position='bottom-left'] {
+  bottom: 0;
+  left: 0;
+  align-items: flex-start;
+}
+
+.ds-snackbar-region[data-position='bottom-center'] {
+  bottom: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  align-items: center;
+}
+
+.ds-snackbar-region[data-position='bottom-right'] {
+  bottom: 0;
+  right: 0;
+  align-items: flex-end;
+}
+
+.ds-snackbar-region[data-position='top-left'] {
+  top: 0;
+  left: 0;
+  align-items: flex-start;
+  flex-direction: column-reverse;
+}
+
+.ds-snackbar-region[data-position='top-center'] {
+  top: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  align-items: center;
+  flex-direction: column-reverse;
+}
+
+.ds-snackbar-region[data-position='top-right'] {
+  top: 0;
+  right: 0;
+  align-items: flex-end;
+  flex-direction: column-reverse;
+}
+
+/* --------------------------------------------------------------------------
+   2. SNACKBAR ITEM BASE (.ds-snackbar)
+   -------------------------------------------------------------------------- */
+.ds-snackbar {
+  --_bg: var(--ds-surface-strong);
+  --_ink: var(--ds-ink-on-strong);
+  --_ink-muted: rgba(255, 255, 255, 0.72);
+  --_action-ink: #ffffff;
+  --_action-hover: rgba(255, 255, 255, 0.14);
+  --_progress-bg: rgba(255, 255, 255, 0.16);
+  --_progress-fill: rgba(255, 255, 255, 0.78);
+  --_border: rgba(255, 255, 255, 0.08);
+  --_radius: min(var(--ds-btn-shape-radius), 12px);
+  --_swipe-x: 0px;
+
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  width: 100%;
+  min-width: 288px;
+  max-width: 420px;
+  min-height: calc(48px * var(--ds-density-scale));
+  padding: calc(10px * var(--ds-density-scale)) 12px calc(10px * var(--ds-density-scale)) 16px;
+  border-radius: var(--_radius);
+  border: 1px solid var(--_border);
+  background-color: var(--_bg);
+  color: var(--_ink);
+  box-shadow: var(--ds-shadow-3);
+  font-family: var(--ds-font-sans);
+  overflow: hidden;
+  pointer-events: auto;
+  touch-action: pan-y;
+  user-select: none;
+
+  /* Animação de entrada/saída */
+  opacity: 0;
+  transform: translate3d(var(--_swipe-x), 14px, 0) scale(0.96);
+  transition:
+    opacity var(--ds-duration-normal) var(--ds-ease-standard),
+    transform var(--ds-duration-normal) var(--ds-ease-spring),
+    margin var(--ds-duration-normal) var(--ds-ease-standard);
+}
+
+.ds-snackbar-region[data-position^='top'] .ds-snackbar {
+  transform: translate3d(var(--_swipe-x), -14px, 0) scale(0.96);
+}
+
+.ds-snackbar.is-visible,
+.ds-snackbar--static {
+  opacity: 1;
+  transform: translate3d(var(--_swipe-x), 0, 0) scale(1);
+}
+
+.ds-snackbar.is-leaving {
+  opacity: 0;
+  transform: translate3d(var(--_swipe-x), 10px, 0) scale(0.94);
+  pointer-events: none;
+}
+
+.ds-snackbar.is-swiping {
+  transition: none;
+  cursor: grabbing;
+}
+
+/* Variante SuperSet: Surface Light / Elevated (neutra clara) */
+.ds-snackbar--light {
+  --_bg: var(--ds-surface-card);
+  --_ink: var(--ds-ink-primary);
+  --_ink-muted: var(--ds-ink-secondary);
+  --_action-ink: var(--ds-ink-primary);
+  --_action-hover: var(--ds-neutral-100);
+  --_progress-bg: var(--ds-neutral-200);
+  --_progress-fill: var(--ds-surface-strong);
+  --_border: var(--ds-border-default);
+}
+
+/* Variantes Semânticas Neutras (Fase 1: borda de destaque lateral) */
+.ds-snackbar[data-tone='info'],
+.ds-snackbar[data-tone='success'],
+.ds-snackbar[data-tone='warning'],
+.ds-snackbar[data-tone='error'],
+.ds-snackbar[data-tone='loading'] {
+  padding-left: 14px;
+}
+
+.ds-snackbar[data-tone='error'] {
+  border-left: 3px solid var(--ds-neutral-100);
+}
+
+.ds-snackbar--light[data-tone='error'] {
+  border-left: 3px solid var(--ds-surface-strong);
+}
+
+.ds-snackbar[data-tone='warning'] {
+  border-left: 3px dashed var(--ds-neutral-300);
+}
+
+.ds-snackbar--light[data-tone='warning'] {
+  border-left: 3px dashed var(--ds-neutral-500);
+}
+
+/* --------------------------------------------------------------------------
+   3. ANATOMIA INTERNA (ÍCONE, CONTEÚDO, AÇÕES, FECHAR)
+   -------------------------------------------------------------------------- */
+.ds-snackbar__body {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  flex: 1 1 auto;
+}
+
+.ds-snackbar__icon {
+  flex-shrink: 0;
+  width: 18px;
+  height: 18px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--_ink);
+}
+
+.ds-snackbar__icon .ds-icon {
+  width: 18px;
+  height: 18px;
+}
+
+/* Spinner leve para Promise / Loading state */
+.ds-snackbar__spinner {
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  border: 2px solid var(--_progress-bg);
+  border-top-color: var(--_ink);
+  animation: ds-snackbar-spin 0.75s linear infinite;
+}
+
+@keyframes ds-snackbar-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.ds-snackbar__content {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.ds-snackbar__message {
+  font-size: 13.5px;
+  font-weight: 500;
+  line-height: 1.4;
+  color: var(--_ink);
+  word-break: break-word;
+}
+
+.ds-snackbar__description {
+  font-size: 12px;
+  line-height: 1.35;
+  color: var(--_ink-muted);
+}
+
+.ds-snackbar__actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  flex-shrink: 0;
+}
+
+.ds-snackbar__action {
+  appearance: none;
+  border: none;
+  background: transparent;
+  color: var(--_action-ink);
+  font-family: var(--ds-font-sans);
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.01em;
+  padding: 6px 10px;
+  border-radius: var(--ds-btn-shape-radius);
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background-color var(--ds-duration-fast) var(--ds-ease-standard);
+}
+
+.ds-snackbar__action:hover {
+  background-color: var(--_action-hover);
+}
+
+.ds-snackbar__action:focus-visible,
+.ds-snackbar__close:focus-visible {
+  outline: 2px solid var(--_ink);
+  outline-offset: 2px;
+}
+
+.ds-snackbar__close {
+  appearance: none;
+  border: none;
+  background: transparent;
+  color: var(--_ink-muted);
+  width: 30px;
+  height: 30px;
+  border-radius: var(--ds-radius-pill);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition:
+    background-color var(--ds-duration-fast) var(--ds-ease-standard),
+    color var(--ds-duration-fast) var(--ds-ease-standard);
+}
+
+.ds-snackbar__close:hover {
+  background-color: var(--_action-hover);
+  color: var(--_ink);
+}
+
+.ds-snackbar__close .ds-icon {
+  width: 16px;
+  height: 16px;
+}
+
+/* MD3 Longer-Action Stacked Layout */
+.ds-snackbar--stacked {
+  flex-direction: column;
+  align-items: stretch;
+  gap: 8px;
+  padding: calc(14px * var(--ds-density-scale)) 12px calc(10px * var(--ds-density-scale)) 16px;
+}
+
+.ds-snackbar--stacked .ds-snackbar__actions {
+  justify-content: flex-end;
+}
+
+/* --------------------------------------------------------------------------
+   4. AUTO-DISMISS PROGRESS BAR (PAUSE ON HOVER / FOCUS)
+   -------------------------------------------------------------------------- */
+.ds-snackbar__progress {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 3px;
+  background-color: var(--_progress-bg);
+  pointer-events: none;
+}
+
+.ds-snackbar__progress-bar {
+  height: 100%;
+  width: 100%;
+  background-color: var(--_progress-fill);
+  transform-origin: left center;
+  transform: scaleX(var(--_progress, 1));
+  transition: transform 80ms linear;
+}
+
+/* --------------------------------------------------------------------------
+   5. STACKED DECK MODE (SUPERSET — COMPACTA QUANDO NÃO ESTÁ EM HOVER)
+   -------------------------------------------------------------------------- */
+.ds-snackbar-region[data-mode='stack']:not(:hover):not(:focus-within) .ds-snackbar.is-visible:not(:last-child) {
+  margin-bottom: -36px;
+  transform: translate3d(0, 0, 0) scale(0.94);
+  opacity: 0.78;
+}
+
+.ds-snackbar-region[data-mode='stack']:not(:hover):not(:focus-within) .ds-snackbar.is-visible:nth-last-child(n + 3) {
+  margin-bottom: -42px;
+  transform: translate3d(0, 0, 0) scale(0.88);
+  opacity: 0.55;
+}
+
+.ds-snackbar-region[data-mode='stack'][data-position^='top']:not(:hover):not(:focus-within) .ds-snackbar.is-visible:not(:last-child) {
+  margin-bottom: 0;
+  margin-top: -36px;
+}
+
+.ds-snackbar-region[data-mode='stack'][data-position^='top']:not(:hover):not(:focus-within) .ds-snackbar.is-visible:nth-last-child(n + 3) {
+  margin-bottom: 0;
+  margin-top: -42px;
+}
+
+/* Badge de contador quando há fila pendente */
+.ds-snackbar__badge {
+  font-family: var(--ds-font-mono);
+  font-size: 10px;
+  font-weight: 700;
+  padding: 2px 6px;
+  border-radius: var(--ds-radius-pill);
+  background-color: var(--_action-hover);
+  color: var(--_ink);
+  flex-shrink: 0;
+}
+
+/* Redução de movimento */
+@media (prefers-reduced-motion: reduce) {
+  .ds-snackbar,
+  .ds-snackbar__progress-bar {
+    transition: none;
+  }
+}

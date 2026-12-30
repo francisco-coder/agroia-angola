@@ -1,0 +1,982 @@
+/* ==========================================================================
+   COMPONENT: BUTTONS (MD3 Complete + SuperSet Extensions)
+   Inclui:
+   1. Common Buttons (Filled, Elevated, Tonal, Outlined, Text)
+   2. Icon Buttons (Standard, Filled, Tonal, Outlined + Toggle State)
+   3. Floating Action Buttons (Small, Standard, Large, Extended)
+   4. Segmented Buttons (Single-select, Multi-select + Checkmark animado)
+   5. Split Buttons & Button Groups
+   6. Modificadores: Tamanhos (XS–XL), Densidade, Formas, Loading sem Layout Shift
+   ========================================================================== */
+
+/* --------------------------------------------------------------------------
+   BASE COMPARTILHADA DE INTERAÇÃO (State Layer + Ripple + Física Tátil)
+   -------------------------------------------------------------------------- */
+.ds-btn,
+.ds-icon-btn,
+.ds-fab,
+.ds-segmented__item,
+.ds-connected-btn {
+  --_bg: transparent;
+  --_fg: var(--ds-ink-primary);
+  --_border: transparent;
+  --_shadow: none;
+  --_state-color: currentColor;
+
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  isolation: isolate;
+  margin: 0;
+  font-family: var(--ds-font-sans);
+  font-weight: 500;
+  line-height: 1;
+  text-decoration: none;
+  white-space: nowrap;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+  cursor: pointer;
+
+  background-color: var(--_bg);
+  color: var(--_fg);
+  border: 1px solid var(--_border);
+  box-shadow: var(--_shadow);
+
+  transition:
+    background-color var(--ds-duration-normal) var(--ds-ease-standard),
+    color var(--ds-duration-normal) var(--ds-ease-standard),
+    border-color var(--ds-duration-normal) var(--ds-ease-standard),
+    box-shadow var(--ds-duration-normal) var(--ds-ease-standard),
+    border-radius var(--ds-duration-normal) var(--ds-ease-standard),
+    transform var(--ds-duration-fast) var(--ds-ease-spring);
+}
+
+/* State Layer (Hover / Focus / Press) sem precisar de HTML extra */
+.ds-btn::before,
+.ds-icon-btn::before,
+.ds-fab::before,
+.ds-segmented__item::before,
+.ds-connected-btn::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background-color: var(--_state-color);
+  opacity: 0;
+  pointer-events: none;
+  z-index: 0;
+  transition: opacity var(--ds-duration-fast) var(--ds-ease-standard);
+}
+
+/* Garante que ícones e textos fiquem acima do State Layer e do Ripple */
+.ds-btn > :not(.ds-ripple-host):not(.ds-btn__spinner),
+.ds-icon-btn > :not(.ds-ripple-host),
+.ds-fab > :not(.ds-ripple-host),
+.ds-segmented__item > :not(.ds-ripple-host),
+.ds-connected-btn > :not(.ds-ripple-host) {
+  position: relative;
+  z-index: 1;
+}
+
+/* Hover */
+.ds-btn:hover:not(:disabled):not([aria-disabled='true']):not([data-loading='true'])::before,
+.ds-icon-btn:hover:not(:disabled):not([aria-disabled='true'])::before,
+.ds-fab:hover:not(:disabled):not([aria-disabled='true'])::before,
+.ds-segmented__item:hover:not(:disabled):not([aria-disabled='true'])::before,
+.ds-connected-btn:hover:not(:disabled):not([aria-disabled='true'])::before {
+  opacity: var(--ds-state-hover-opacity);
+}
+
+/* Focus Visível (Acessibilidade: anel externo nítido não cortado por overflow) */
+.ds-btn:focus-visible,
+.ds-icon-btn:focus-visible,
+.ds-fab:focus-visible,
+.ds-segmented__item:focus-visible,
+.ds-connected-btn:focus-visible {
+  outline: var(--ds-focus-ring-width) solid var(--ds-focus-ring-color);
+  outline-offset: var(--ds-focus-ring-offset);
+}
+
+.ds-btn:focus-visible::before,
+.ds-icon-btn:focus-visible::before,
+.ds-fab:focus-visible::before,
+.ds-segmented__item:focus-visible::before,
+.ds-connected-btn:focus-visible::before {
+  opacity: var(--ds-state-focus-opacity);
+}
+
+/* Active / Pressed (Física tátil sutil + state layer reforçado) */
+.ds-btn:active:not(:disabled):not([aria-disabled='true']):not([data-loading='true']),
+.ds-icon-btn:active:not(:disabled):not([aria-disabled='true']),
+.ds-fab:active:not(:disabled):not([aria-disabled='true']) {
+  transform: scale(0.97);
+}
+
+.ds-btn:active:not(:disabled):not([aria-disabled='true']):not([data-loading='true'])::before,
+.ds-icon-btn:active:not(:disabled):not([aria-disabled='true'])::before,
+.ds-fab:active:not(:disabled):not([aria-disabled='true'])::before,
+.ds-segmented__item:active:not(:disabled):not([aria-disabled='true'])::before,
+.ds-connected-btn:active:not(:disabled):not([aria-disabled='true'])::before {
+  opacity: var(--ds-state-press-opacity);
+}
+
+/* Disabled Universal */
+.ds-btn:disabled,
+.ds-btn[aria-disabled='true'],
+.ds-icon-btn:disabled,
+.ds-icon-btn[aria-disabled='true'],
+.ds-fab:disabled,
+.ds-fab[aria-disabled='true'],
+.ds-segmented__item:disabled,
+.ds-segmented__item[aria-disabled='true'],
+.ds-connected-btn:disabled,
+.ds-connected-btn[aria-disabled='true'] {
+  cursor: not-allowed;
+  box-shadow: none;
+  transform: none;
+}
+
+/* Ripple Host (injetado dinamicamente pelo JS e removido após animação) */
+.ds-ripple-host {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  overflow: hidden;
+  pointer-events: none;
+  z-index: 0;
+}
+
+.ds-ripple {
+  position: absolute;
+  border-radius: 50%;
+  background-color: currentColor;
+  opacity: 0.16;
+  transform: translate(-50%, -50%) scale(0);
+  animation: ds-ripple-expand 460ms var(--ds-ease-standard) forwards;
+  pointer-events: none;
+}
+
+@keyframes ds-ripple-expand {
+  0% {
+    transform: translate(-50%, -50%) scale(0);
+    opacity: 0.2;
+  }
+  100% {
+    transform: translate(-50%, -50%) scale(1);
+    opacity: 0;
+  }
+}
+
+/* ==========================================================================
+   1. COMMON BUTTONS (.ds-btn)
+   MD3: Elevated, Filled, Filled Tonal, Outlined, Text
+   ========================================================================== */
+.ds-btn {
+  --_height: calc(40px * var(--ds-density-scale));
+  --_px: calc(24px * var(--ds-density-scale));
+  --_px-icon: calc(16px * var(--ds-density-scale));
+  --_gap: 8px;
+  --_font-size: 14px;
+  --_icon-size: 18px;
+
+  min-height: var(--_height);
+  padding-inline: var(--_px);
+  gap: var(--_gap);
+  border-radius: var(--ds-btn-shape-radius);
+  font-size: var(--_font-size);
+  letter-spacing: 0.005em;
+}
+
+.ds-btn .ds-icon {
+  font-size: var(--_icon-size);
+}
+
+/* Ajuste óptico automático MD3 quando há ícone no início ou fim */
+.ds-btn:has(> .ds-icon:first-child),
+.ds-btn--has-leading {
+  padding-inline-start: var(--_px-icon);
+}
+
+.ds-btn:has(> .ds-icon:last-child),
+.ds-btn:has(> .ds-icon + .ds-ripple-host:last-child),
+.ds-btn:has(> .ds-icon + .ds-btn__spinner:last-child),
+.ds-btn--has-trailing {
+  padding-inline-end: var(--_px-icon);
+}
+
+/* --- Escala de Tamanhos (XS até XL + Block) --- */
+.ds-btn--xs {
+  --_height: calc(28px * var(--ds-density-scale));
+  --_px: calc(12px * var(--ds-density-scale));
+  --_px-icon: calc(8px * var(--ds-density-scale));
+  --_gap: 6px;
+  --_font-size: 12px;
+  --_icon-size: 14px;
+}
+
+.ds-btn--sm {
+  --_height: calc(32px * var(--ds-density-scale));
+  --_px: calc(16px * var(--ds-density-scale));
+  --_px-icon: calc(12px * var(--ds-density-scale));
+  --_gap: 6px;
+  --_font-size: 13px;
+  --_icon-size: 16px;
+}
+
+.ds-btn--md {
+  /* Padrão MD3: 40px */
+  --_height: calc(40px * var(--ds-density-scale));
+}
+
+.ds-btn--lg {
+  --_height: calc(48px * var(--ds-density-scale));
+  --_px: calc(28px * var(--ds-density-scale));
+  --_px-icon: calc(20px * var(--ds-density-scale));
+  --_gap: 10px;
+  --_font-size: 15px;
+  --_icon-size: 20px;
+}
+
+.ds-btn--xl {
+  --_height: calc(56px * var(--ds-density-scale));
+  --_px: calc(36px * var(--ds-density-scale));
+  --_px-icon: calc(24px * var(--ds-density-scale));
+  --_gap: 12px;
+  --_font-size: 16px;
+  --_icon-size: 22px;
+}
+
+.ds-btn--jumbo {
+  --_height: calc(68px * var(--ds-density-scale));
+  --_px: calc(28px * var(--ds-density-scale));
+  --_px-icon: calc(24px * var(--ds-density-scale));
+  --_gap: 10px;
+  --_font-size: 21px;
+  --_icon-size: 22px;
+  font-weight: 400;
+  letter-spacing: 0.04em;
+}
+
+.ds-btn--block {
+  width: 100%;
+}
+
+/* --- Variantes de Ênfase (MD3) --- */
+
+/* 1.1 Filled Button (Alta ênfase) */
+.ds-btn--filled {
+  --_bg: var(--ds-surface-strong);
+  --_fg: var(--ds-ink-on-strong);
+}
+
+.ds-btn--filled:hover:not(:disabled):not([aria-disabled='true']):not([data-loading='true']) {
+  --_shadow: var(--ds-shadow-1);
+}
+
+.ds-btn--filled:disabled,
+.ds-btn--filled[aria-disabled='true'] {
+  --_bg: var(--ds-surface-disabled);
+  --_fg: var(--ds-ink-disabled);
+}
+
+/* 1.2 Elevated Button (Superfície elevada com sombra) */
+.ds-btn--elevated {
+  --_bg: var(--ds-surface-card);
+  --_fg: var(--ds-ink-primary);
+  --_border: var(--ds-border-subtle);
+  --_shadow: var(--ds-shadow-1);
+}
+
+.ds-btn--elevated:hover:not(:disabled):not([aria-disabled='true']):not([data-loading='true']) {
+  --_shadow: var(--ds-shadow-2);
+}
+
+.ds-btn--elevated:active:not(:disabled):not([aria-disabled='true']):not([data-loading='true']) {
+  --_shadow: var(--ds-shadow-1);
+}
+
+.ds-btn--elevated:disabled,
+.ds-btn--elevated[aria-disabled='true'] {
+  --_bg: var(--ds-surface-disabled);
+  --_fg: var(--ds-ink-disabled);
+  --_border: transparent;
+}
+
+/* 1.3 Filled Tonal Button (Média ênfase) */
+.ds-btn--tonal {
+  --_bg: var(--ds-surface-tonal);
+  --_fg: var(--ds-ink-primary);
+}
+
+.ds-btn--tonal:hover:not(:disabled):not([aria-disabled='true']):not([data-loading='true']) {
+  --_shadow: var(--ds-shadow-1);
+}
+
+.ds-btn--tonal:disabled,
+.ds-btn--tonal[aria-disabled='true'] {
+  --_bg: var(--ds-surface-disabled);
+  --_fg: var(--ds-ink-disabled);
+}
+
+/* 1.4 Outlined Button (Média/Baixa ênfase) */
+.ds-btn--outlined {
+  --_bg: transparent;
+  --_fg: var(--ds-ink-primary);
+  --_border: var(--ds-border-strong);
+}
+
+.ds-btn--outlined:disabled,
+.ds-btn--outlined[aria-disabled='true'] {
+  --_fg: var(--ds-ink-disabled);
+  --_border: var(--ds-border-disabled);
+}
+
+/* 1.5 Text Button (Baixa ênfase) */
+.ds-btn--text {
+  --_bg: transparent;
+  --_fg: var(--ds-ink-primary);
+  --_px: calc(12px * var(--ds-density-scale));
+  --_px-icon: calc(12px * var(--ds-density-scale));
+}
+
+.ds-btn--text.ds-btn--xs {
+  --_px: calc(8px * var(--ds-density-scale));
+  --_px-icon: calc(8px * var(--ds-density-scale));
+}
+
+.ds-btn--text.ds-btn--sm {
+  --_px: calc(10px * var(--ds-density-scale));
+  --_px-icon: calc(10px * var(--ds-density-scale));
+}
+
+.ds-btn--text.ds-btn--lg {
+  --_px: calc(16px * var(--ds-density-scale));
+  --_px-icon: calc(14px * var(--ds-density-scale));
+}
+
+.ds-btn--text.ds-btn--xl {
+  --_px: calc(20px * var(--ds-density-scale));
+  --_px-icon: calc(16px * var(--ds-density-scale));
+}
+
+.ds-btn--text:has(> .ds-icon:first-child),
+.ds-btn--text.ds-btn--has-leading {
+  padding-inline-end: calc(16px * var(--ds-density-scale));
+}
+
+.ds-btn--text:has(> .ds-icon:last-child),
+.ds-btn--text:has(> .ds-icon + .ds-ripple-host:last-child),
+.ds-btn--text.ds-btn--has-trailing {
+  padding-inline-start: calc(16px * var(--ds-density-scale));
+}
+
+.ds-btn--text:disabled,
+.ds-btn--text[aria-disabled='true'] {
+  --_fg: var(--ds-ink-disabled);
+}
+
+/* --- Estado de Loading Nativo (Zero Layout Shift) --- */
+.ds-btn[data-loading='true'] {
+  cursor: progress;
+  pointer-events: none;
+}
+
+.ds-btn[data-loading='true'] > :not(.ds-btn__spinner):not(.ds-ripple-host) {
+  opacity: 0;
+  visibility: hidden;
+}
+
+.ds-btn__spinner {
+  display: none;
+  position: absolute;
+  inset: 0;
+  margin: auto;
+  width: var(--_icon-size);
+  height: var(--_icon-size);
+  border: 2px solid currentColor;
+  border-right-color: transparent;
+  border-radius: 50%;
+  z-index: 2;
+  animation: ds-spin 700ms linear infinite;
+}
+
+.ds-btn[data-loading='true'] .ds-btn__spinner {
+  display: block;
+}
+
+@keyframes ds-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* ==========================================================================
+   2. ICON BUTTONS (.ds-icon-btn)
+   MD3: Standard, Filled, Filled Tonal, Outlined (+ Toggle State)
+   ========================================================================== */
+.ds-icon-btn {
+  --_size: calc(40px * var(--ds-density-scale));
+  --_icon-size: 20px;
+
+  width: var(--_size);
+  height: var(--_size);
+  padding: 0;
+  border-radius: var(--ds-btn-shape-radius);
+  flex-shrink: 0;
+}
+
+.ds-icon-btn .ds-icon {
+  font-size: var(--_icon-size);
+}
+
+/* Tamanhos de Icon Button */
+.ds-icon-btn--xs {
+  --_size: calc(28px * var(--ds-density-scale));
+  --_icon-size: 16px;
+}
+
+.ds-icon-btn--sm {
+  --_size: calc(32px * var(--ds-density-scale));
+  --_icon-size: 18px;
+}
+
+.ds-icon-btn--lg {
+  --_size: calc(48px * var(--ds-density-scale));
+  --_icon-size: 24px;
+}
+
+.ds-icon-btn--xl {
+  --_size: calc(56px * var(--ds-density-scale));
+  --_icon-size: 28px;
+}
+
+.ds-icon-btn--xxl {
+  --_size: calc(68px * var(--ds-density-scale));
+  --_icon-size: 22px;
+}
+
+/* 2.1 Standard Icon Button */
+.ds-icon-btn--standard {
+  --_bg: transparent;
+  --_fg: var(--ds-ink-secondary);
+}
+
+.ds-icon-btn--standard[aria-pressed='true'] {
+  --_fg: var(--ds-ink-primary);
+}
+
+/* 2.2 Filled Icon Button */
+.ds-icon-btn--filled {
+  --_bg: var(--ds-surface-strong);
+  --_fg: var(--ds-ink-on-strong);
+}
+
+/* Toggleable Filled: Unselected usa tonal neutro, Selected usa sólido forte */
+.ds-icon-btn--filled[aria-pressed='false'] {
+  --_bg: var(--ds-neutral-200);
+  --_fg: var(--ds-ink-primary);
+}
+
+.ds-icon-btn--filled[aria-pressed='true'] {
+  --_bg: var(--ds-surface-strong);
+  --_fg: var(--ds-ink-on-strong);
+}
+
+/* 2.3 Filled Tonal Icon Button */
+.ds-icon-btn--tonal {
+  --_bg: var(--ds-surface-tonal);
+  --_fg: var(--ds-ink-primary);
+}
+
+.ds-icon-btn--tonal[aria-pressed='false'] {
+  --_bg: var(--ds-neutral-150);
+  --_fg: var(--ds-ink-secondary);
+}
+
+.ds-icon-btn--tonal[aria-pressed='true'] {
+  --_bg: var(--ds-neutral-300);
+  --_fg: var(--ds-ink-primary);
+}
+
+/* 2.4 Outlined Icon Button */
+.ds-icon-btn--outlined {
+  --_bg: transparent;
+  --_fg: var(--ds-ink-secondary);
+  --_border: var(--ds-border-strong);
+}
+
+.ds-icon-btn--outlined[aria-pressed='true'] {
+  --_bg: var(--ds-surface-strong);
+  --_fg: var(--ds-ink-on-strong);
+  --_border: transparent;
+}
+
+/* Morphing suave de shape no estado toggle ativo (inspirado no MD3 Expressive) */
+[data-shape='pill'] .ds-icon-btn[aria-pressed='true'] {
+  border-radius: var(--ds-radius-md);
+}
+
+/* Alternância automática de ícones em Toggle Icon Buttons */
+.ds-icon-btn .ds-icon-toggle--on {
+  display: none;
+}
+
+.ds-icon-btn[aria-pressed='true'] .ds-icon-toggle--off {
+  display: none;
+}
+
+.ds-icon-btn[aria-pressed='true'] .ds-icon-toggle--on {
+  display: inline-block;
+  animation: ds-icon-pop 240ms var(--ds-ease-spring);
+}
+
+@keyframes ds-icon-pop {
+  0% {
+    transform: scale(0.75);
+  }
+  60% {
+    transform: scale(1.14);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+/* Disabled para Icon Buttons */
+.ds-icon-btn:disabled,
+.ds-icon-btn[aria-disabled='true'] {
+  --_fg: var(--ds-ink-disabled);
+}
+
+.ds-icon-btn--filled:disabled,
+.ds-icon-btn--filled[aria-disabled='true'],
+.ds-icon-btn--tonal:disabled,
+.ds-icon-btn--tonal[aria-disabled='true'] {
+  --_bg: var(--ds-surface-disabled);
+}
+
+.ds-icon-btn--outlined:disabled,
+.ds-icon-btn--outlined[aria-disabled='true'] {
+  --_bg: transparent;
+  --_border: var(--ds-border-disabled);
+}
+
+/* ==========================================================================
+   3. FLOATING ACTION BUTTONS (.ds-fab)
+   MD3: Small (40), Standard (56), Large (96), Extended
+   ========================================================================== */
+.ds-fab {
+  --_size: 56px;
+  --_radius: var(--ds-radius-lg);
+  --_icon-size: 24px;
+  --_shadow: var(--ds-shadow-3);
+
+  min-width: var(--_size);
+  height: var(--_size);
+  padding: 0;
+  border-radius: var(--_radius);
+  font-size: 14px;
+  font-weight: 500;
+  gap: 10px;
+}
+
+.ds-fab .ds-icon {
+  font-size: var(--_icon-size);
+}
+
+.ds-fab:hover:not(:disabled):not([aria-disabled='true']) {
+  --_shadow: var(--ds-shadow-4);
+}
+
+.ds-fab:active:not(:disabled):not([aria-disabled='true']) {
+  --_shadow: var(--ds-shadow-2);
+}
+
+/* Tamanhos MD3 do FAB */
+.ds-fab--sm {
+  --_size: 40px;
+  --_radius: var(--ds-radius-md);
+  --_icon-size: 20px;
+}
+
+.ds-fab--md {
+  --_size: 56px;
+  --_radius: var(--ds-radius-lg);
+  --_icon-size: 24px;
+}
+
+.ds-fab--lg {
+  --_size: 96px;
+  --_radius: var(--ds-radius-xl);
+  --_icon-size: 36px;
+}
+
+/* Extended FAB (com suporte a colapso suave via .is-collapsed) */
+.ds-fab--extended {
+  min-width: 80px;
+  padding-inline: 20px;
+  width: auto;
+  transition:
+    padding var(--ds-duration-normal) var(--ds-ease-standard),
+    min-width var(--ds-duration-normal) var(--ds-ease-standard),
+    background-color var(--ds-duration-normal) var(--ds-ease-standard),
+    box-shadow var(--ds-duration-normal) var(--ds-ease-standard),
+    transform var(--ds-duration-fast) var(--ds-ease-spring);
+}
+
+.ds-fab--extended:has(> .ds-icon:first-child) {
+  padding-inline-start: 16px;
+}
+
+.ds-fab__label {
+  display: inline-block;
+  overflow: hidden;
+  max-width: 240px;
+  transition:
+    max-width var(--ds-duration-normal) var(--ds-ease-standard),
+    opacity var(--ds-duration-fast) var(--ds-ease-standard),
+    margin var(--ds-duration-normal) var(--ds-ease-standard);
+}
+
+.ds-fab--extended.is-collapsed {
+  min-width: 56px;
+  padding-inline: 16px;
+  gap: 0;
+}
+
+.ds-fab--extended.is-collapsed .ds-fab__label {
+  max-width: 0;
+  opacity: 0;
+}
+
+/* Variantes de Superfície do FAB */
+.ds-fab--surface {
+  --_bg: var(--ds-surface-card);
+  --_fg: var(--ds-ink-primary);
+  --_border: var(--ds-border-subtle);
+}
+
+.ds-fab--primary {
+  --_bg: var(--ds-surface-strong);
+  --_fg: var(--ds-ink-on-strong);
+}
+
+.ds-fab--tonal {
+  --_bg: var(--ds-surface-tonal);
+  --_fg: var(--ds-ink-primary);
+}
+
+.ds-fab:disabled,
+.ds-fab[aria-disabled='true'] {
+  --_bg: var(--ds-surface-disabled);
+  --_fg: var(--ds-ink-disabled);
+  --_border: transparent;
+}
+
+/* ==========================================================================
+   4. SEGMENTED BUTTONS (.ds-segmented)
+   MD3: Single-select (radio) e Multi-select (checkbox)
+   ========================================================================== */
+.ds-segmented {
+  display: inline-flex;
+  align-items: stretch;
+  vertical-align: middle;
+}
+
+.ds-segmented__item {
+  --_height: calc(40px * var(--ds-density-scale));
+  --_bg: transparent;
+  --_fg: var(--ds-ink-primary);
+  --_border: var(--ds-border-strong);
+
+  min-height: var(--_height);
+  min-width: calc(48px * var(--ds-density-scale));
+  padding-inline: calc(16px * var(--ds-density-scale));
+  gap: 8px;
+  font-size: 14px;
+  border-radius: 0;
+}
+
+.ds-segmented__item + .ds-segmented__item {
+  margin-left: -1px;
+}
+
+.ds-segmented__item:first-child {
+  border-start-start-radius: var(--ds-btn-shape-radius);
+  border-end-start-radius: var(--ds-btn-shape-radius);
+}
+
+.ds-segmented__item:last-child {
+  border-start-end-radius: var(--ds-btn-shape-radius);
+  border-end-end-radius: var(--ds-btn-shape-radius);
+}
+
+.ds-segmented__item:hover,
+.ds-segmented__item:focus-visible {
+  z-index: 2;
+}
+
+/* Estado Selecionado */
+.ds-segmented__item[aria-checked='true'],
+.ds-segmented__item[aria-pressed='true'] {
+  --_bg: var(--ds-surface-tonal);
+  --_fg: var(--ds-ink-primary);
+  font-weight: 600;
+  z-index: 1;
+}
+
+/* Checkmark Animado Nativo (evita pulo brusco do layout) */
+.ds-segmented__check {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 0;
+  opacity: 0;
+  overflow: hidden;
+  transform: scale(0.6);
+  margin-inline-end: -8px;
+  transition:
+    width var(--ds-duration-normal) var(--ds-ease-standard),
+    opacity var(--ds-duration-fast) var(--ds-ease-standard),
+    margin var(--ds-duration-normal) var(--ds-ease-standard),
+    transform var(--ds-duration-normal) var(--ds-ease-spring);
+}
+
+.ds-segmented__item[aria-checked='true'] .ds-segmented__check,
+.ds-segmented__item[aria-pressed='true'] .ds-segmented__check {
+  width: 18px;
+  opacity: 1;
+  margin-inline-end: 0;
+  transform: scale(1);
+}
+
+/* Se o item tem ícone próprio + checkmark, ao selecionar pode esconder o ícone original ou manter ambos conforme preferência.
+   Padrão MD3: se tiver ícone + label, o checkmark substitui o ícone quando selecionado. */
+.ds-segmented__item--swap-icon[aria-checked='true'] .ds-segmented__lead-icon,
+.ds-segmented__item--swap-icon[aria-pressed='true'] .ds-segmented__lead-icon {
+  display: none;
+}
+
+/* Segmented Compacto / Denso */
+.ds-segmented--sm .ds-segmented__item {
+  --_height: calc(32px * var(--ds-density-scale));
+  padding-inline: calc(12px * var(--ds-density-scale));
+  font-size: 13px;
+}
+
+.ds-segmented__item:disabled,
+.ds-segmented__item[aria-disabled='true'],
+.ds-connected-btn:disabled,
+.ds-connected-btn[aria-disabled='true'] {
+  --_fg: var(--ds-ink-disabled);
+  --_border: var(--ds-border-disabled);
+  z-index: 0;
+}
+
+/* ==========================================================================
+   5. SPLIT BUTTON & CONNECTED GROUPS (Superando lacunas do MD3 clássico)
+   ========================================================================== */
+.ds-split-btn {
+  position: relative;
+  display: inline-flex;
+  align-items: stretch;
+  vertical-align: middle;
+}
+
+.ds-split-btn__primary {
+  border-start-end-radius: 4px;
+  border-end-end-radius: 4px;
+}
+
+.ds-btn.ds-split-btn__trigger {
+  --_px: calc(10px * var(--ds-density-scale));
+  --_px-icon: calc(10px * var(--ds-density-scale));
+  border-start-start-radius: 4px;
+  border-end-start-radius: 4px;
+  padding-inline: var(--_px);
+  min-width: calc(36px * var(--ds-density-scale));
+}
+
+/* Gap ou divisor sutil entre ação principal e gatilho */
+.ds-split-btn--filled .ds-split-btn__trigger,
+.ds-split-btn--tonal .ds-split-btn__trigger {
+  margin-left: 1px;
+}
+
+.ds-split-btn--outlined .ds-split-btn__trigger {
+  margin-left: -1px;
+}
+
+.ds-split-btn__trigger .ds-icon {
+  transition: transform var(--ds-duration-fast) var(--ds-ease-standard);
+}
+
+.ds-split-btn__trigger[aria-expanded='true'] .ds-icon {
+  transform: rotate(180deg);
+}
+
+/* Menu Popover de amostra do Split Button */
+.ds-split-menu {
+  position: absolute;
+  top: calc(100% + 6px);
+  right: 0;
+  min-width: 190px;
+  padding: 6px;
+  background-color: var(--ds-surface-card);
+  border: 1px solid var(--ds-border-subtle);
+  border-radius: var(--ds-radius-md);
+  box-shadow: var(--ds-shadow-3);
+  z-index: 40;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  opacity: 0;
+  transform: translateY(-4px) scale(0.98);
+  transform-origin: top right;
+  pointer-events: none;
+  transition:
+    opacity var(--ds-duration-fast) var(--ds-ease-standard),
+    transform var(--ds-duration-fast) var(--ds-ease-standard);
+}
+
+.ds-split-menu.is-open {
+  opacity: 1;
+  transform: translateY(0) scale(1);
+  pointer-events: auto;
+}
+
+.ds-split-menu__item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  padding: 8px 12px;
+  border: none;
+  border-radius: var(--ds-radius-xs);
+  background: transparent;
+  color: var(--ds-ink-primary);
+  font-family: var(--ds-font-sans);
+  font-size: 13px;
+  font-weight: 500;
+  text-align: left;
+  cursor: pointer;
+}
+
+.ds-split-menu__item:hover,
+.ds-split-menu__item:focus-visible {
+  background-color: var(--ds-neutral-100);
+  outline: none;
+}
+
+/* ==========================================================================
+   6. CONNECTED BUTTON GROUP (MD3 Expressive — Morphing Shape on Selection)
+   ========================================================================== */
+.ds-connected-group {
+  --_gap: 3px;
+  --_outer-r: var(--ds-btn-shape-radius);
+  --_inner-r: 10px;
+  --_height: calc(44px * var(--ds-density-scale));
+
+  display: flex;
+  flex-wrap: nowrap;
+  align-items: stretch;
+  gap: var(--_gap);
+  width: 100%;
+}
+
+[data-shape='sharp'] .ds-connected-group {
+  --_inner-r: 4px;
+}
+
+.ds-connected-group--sm {
+  --_height: calc(36px * var(--ds-density-scale));
+  --_inner-r: 8px;
+}
+
+.ds-connected-btn {
+  --_bg: var(--ds-surface-tonal);
+  --_fg: var(--ds-ink-primary);
+
+  flex: 1 1 auto;
+  min-width: 0;
+  min-height: var(--_height);
+  padding-inline: calc(12px * var(--ds-density-scale));
+  gap: 6px;
+  font-size: 13px;
+  font-weight: 500;
+  border-radius: var(--_inner-r);
+  transition:
+    background-color var(--ds-duration-normal) var(--ds-ease-standard),
+    color var(--ds-duration-normal) var(--ds-ease-standard),
+    border-radius 240ms var(--ds-ease-spring),
+    transform var(--ds-duration-fast) var(--ds-ease-spring);
+}
+
+.ds-connected-group--equal .ds-connected-btn {
+  flex: 1 1 0;
+}
+
+.ds-connected-btn .ds-icon {
+  font-size: 15px;
+  flex-shrink: 0;
+}
+
+.ds-connected-btn:first-child {
+  border-start-start-radius: var(--_outer-r);
+  border-end-start-radius: var(--_outer-r);
+}
+
+.ds-connected-btn:last-child {
+  border-start-end-radius: var(--_outer-r);
+  border-end-end-radius: var(--_outer-r);
+}
+
+/* Física MD3 Expressive ao pressionar */
+.ds-connected-btn:active:not(:disabled):not([aria-disabled='true']) {
+  transform: scale(0.97);
+  border-radius: 14px;
+}
+
+/* Estado selecionado: morph suave para cápsula completa + superfície forte */
+.ds-connected-btn[aria-checked='true'],
+.ds-connected-btn[aria-pressed='true'] {
+  --_bg: var(--ds-surface-strong);
+  --_fg: var(--ds-ink-on-strong);
+  border-radius: var(--_outer-r);
+  font-weight: 600;
+  z-index: 1;
+}
+
+.ds-connected-btn:disabled,
+.ds-connected-btn[aria-disabled='true'] {
+  --_bg: var(--ds-surface-disabled);
+  --_border: transparent;
+}
+
+/* ==========================================================================
+   ACESSIBILIDADE: REDUCED MOTION
+   ========================================================================== */
+@media (prefers-reduced-motion: reduce) {
+  .ds-btn,
+  .ds-icon-btn,
+  .ds-fab,
+  .ds-segmented__item,
+  .ds-segmented__check,
+  .ds-connected-btn,
+  .ds-fab__label,
+  .ds-split-menu {
+    transition-duration: 0.01ms !important;
+  }
+
+  .ds-btn:active,
+  .ds-icon-btn:active,
+  .ds-fab:active,
+  .ds-connected-btn:active {
+    transform: none !important;
+  }
+
+  .ds-ripple {
+    display: none;
+  }
+}

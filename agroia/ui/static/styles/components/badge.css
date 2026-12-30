@@ -1,0 +1,363 @@
+/* ==========================================================================
+   COMPONENT: BADGES (MD3 Complete + SuperSet Extensions)
+   Inclui:
+   1. MD3 Small Badge (Dot) & Large Badge (Numeric Single/Multi-digit + Overflow)
+   2. Âncoras 4 cantos + Cutout Ring + Zero-Hide + Bump Animation
+   3. Live / Pulse Indicator (Tempo real / Presença)
+   4. Status Badges (Solid, Tonal, Outlined, Dashed, Striped + Ícone/Dot)
+   5. Escala de Tamanhos (XS–LG) integrada a Densidade e Shape globais
+   ========================================================================== */
+
+/* --------------------------------------------------------------------------
+   1. ÂNCORA DE POSICIONAMENTO (.ds-badge-anchor)
+   -------------------------------------------------------------------------- */
+.ds-badge-anchor {
+  --_ring-color: var(--ds-surface-card);
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  vertical-align: middle;
+}
+
+/* --------------------------------------------------------------------------
+   2. BADGES MD3 (DOT & NUMERIC)
+   -------------------------------------------------------------------------- */
+.ds-badge {
+  --_bg: var(--ds-surface-strong);
+  --_fg: var(--ds-ink-on-strong);
+  --_size: calc(16px * var(--ds-density-scale));
+
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background-color: var(--_bg);
+  color: var(--_fg);
+  font-family: var(--ds-font-sans);
+  font-size: 10.5px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+  border-radius: var(--ds-btn-shape-radius);
+  white-space: nowrap;
+  user-select: none;
+  pointer-events: none;
+  box-shadow: 0 0 0 2px var(--_ring-color, transparent);
+  transition:
+    transform 180ms var(--ds-ease-spring),
+    opacity 150ms var(--ds-ease-standard);
+}
+
+/* Quando inline (fora de âncora), não precisa de cutout ring */
+.ds-badge:not(.ds-badge--anchored) {
+  box-shadow: none;
+}
+
+/* Small Badge (Dot 6px MD3) */
+.ds-badge--dot {
+  width: calc(7px * var(--ds-density-scale));
+  height: calc(7px * var(--ds-density-scale));
+  min-width: 0;
+  padding: 0;
+  border-radius: 50%;
+}
+
+.ds-badge--dot.ds-badge--lg {
+  width: calc(10px * var(--ds-density-scale));
+  height: calc(10px * var(--ds-density-scale));
+}
+
+/* Large Badge (Numeric MD3) */
+.ds-badge--count {
+  min-width: var(--_size);
+  height: var(--_size);
+  padding: 0 5px;
+}
+
+.ds-badge--count.is-single-digit {
+  width: var(--_size);
+  padding: 0;
+  border-radius: 50%;
+}
+
+[data-shape='sharp'] .ds-badge--count.is-single-digit {
+  border-radius: 3px;
+}
+
+/* Variantes Neutras de Ênfase para Numeric/Dot */
+.ds-badge--tonal {
+  --_bg: var(--ds-surface-tonal-active);
+  --_fg: var(--ds-ink-primary);
+}
+
+.ds-badge--outlined {
+  --_bg: var(--ds-surface-card);
+  --_fg: var(--ds-ink-primary);
+  border: 1px solid var(--ds-border-strong);
+}
+
+/* Posicionamento Ancorado (4 Cantos usando --_tx/--_ty para compor com animações) */
+.ds-badge--anchored {
+  --_tx: 0%;
+  --_ty: 0%;
+  position: absolute;
+  z-index: 3;
+  transform: translate(var(--_tx), var(--_ty));
+}
+
+.ds-badge--top-right {
+  top: 0;
+  right: 0;
+  --_tx: 42%;
+  --_ty: -42%;
+}
+
+.ds-badge--top-left {
+  top: 0;
+  left: 0;
+  --_tx: -42%;
+  --_ty: -42%;
+}
+
+.ds-badge--bottom-right {
+  bottom: 0;
+  right: 0;
+  --_tx: 38%;
+  --_ty: 38%;
+}
+
+.ds-badge--bottom-left {
+  bottom: 0;
+  left: 0;
+  --_tx: -38%;
+  --_ty: 38%;
+}
+
+/* Ajuste para elementos circulares (Avatares) ou posicionamento interno */
+.ds-badge--inset {
+  --_tx: 0%;
+  --_ty: 0%;
+}
+
+.ds-badge--inset.ds-badge--top-right {
+  top: 4px;
+  right: 4px;
+}
+
+.ds-badge--inset.ds-badge--bottom-right {
+  bottom: 2px;
+  right: 2px;
+}
+
+.showcase-surface-pattern .ds-badge-anchor {
+  --_ring-color: var(--ds-neutral-100);
+}
+
+/* Ocultar suavemente quando zero */
+.ds-badge[data-hidden='true'] {
+  opacity: 0;
+  transform: scale(0.2);
+}
+
+.ds-badge--anchored[data-hidden='true'] {
+  transform: translate(var(--_tx), var(--_ty)) scale(0.2);
+}
+
+/* Animação Bump ao atualizar contagem */
+.ds-badge.is-bumped {
+  animation: ds-badge-bump 260ms var(--ds-ease-spring);
+}
+
+@keyframes ds-badge-bump {
+  0% {
+    transform: translate(var(--_tx, 0%), var(--_ty, 0%)) scale(1);
+  }
+  50% {
+    transform: translate(var(--_tx, 0%), var(--_ty, 0%)) scale(1.26);
+  }
+  100% {
+    transform: translate(var(--_tx, 0%), var(--_ty, 0%)) scale(1);
+  }
+}
+
+/* --------------------------------------------------------------------------
+   3. PULSE / LIVE INDICATOR (Tempo Real)
+   -------------------------------------------------------------------------- */
+.ds-badge--pulse::after {
+  content: '';
+  position: absolute;
+  inset: -1px;
+  border-radius: inherit;
+  border: 1.5px solid var(--_bg);
+  opacity: 0;
+  animation: ds-badge-pulse 1.8s var(--ds-ease-standard) infinite;
+}
+
+@keyframes ds-badge-pulse {
+  0% {
+    transform: scale(1);
+    opacity: 0.7;
+  }
+  100% {
+    transform: scale(2.4);
+    opacity: 0;
+  }
+}
+
+/* --------------------------------------------------------------------------
+   4. STATUS BADGES (SuperSet além do MD3 — Tags informativas não clicáveis)
+   -------------------------------------------------------------------------- */
+.ds-status-badge {
+  --_bg: var(--ds-surface-tonal);
+  --_fg: var(--_ink, var(--ds-ink-primary));
+  --_border: transparent;
+  --_height: calc(24px * var(--ds-density-scale));
+  --_px: 10px;
+  --_font: 12px;
+
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  height: var(--_height);
+  padding-inline: var(--_px);
+  border: 1px solid var(--_border);
+  border-radius: var(--ds-btn-shape-radius);
+  background-color: var(--_bg);
+  color: var(--_fg);
+  font-family: var(--ds-font-sans);
+  font-size: var(--_font);
+  font-weight: 600;
+  line-height: 1;
+  letter-spacing: 0.005em;
+  white-space: nowrap;
+  vertical-align: middle;
+}
+
+.ds-status-badge .ds-icon {
+  font-size: 13px;
+}
+
+/* Variantes Neutras / Texturas (distinção clara mesmo sem cores) */
+.ds-status-badge--solid {
+  --_bg: var(--ds-surface-strong);
+  --_fg: var(--ds-ink-on-strong);
+}
+
+.ds-status-badge--tonal {
+  --_bg: var(--ds-surface-tonal);
+  --_fg: var(--ds-ink-primary);
+}
+
+.ds-status-badge--subtle {
+  --_bg: var(--ds-neutral-100);
+  --_fg: var(--ds-ink-secondary);
+  --_border: var(--ds-border-subtle);
+}
+
+.ds-status-badge--outlined {
+  --_bg: transparent;
+  --_fg: var(--ds-ink-primary);
+  --_border: var(--ds-border-strong);
+}
+
+.ds-status-badge--dashed {
+  --_bg: transparent;
+  --_fg: var(--ds-ink-secondary);
+  border: 1px dashed var(--ds-border-strong);
+}
+
+.ds-status-badge--striped {
+  --_bg: var(--ds-neutral-100);
+  --_fg: var(--ds-ink-primary);
+  --_border: var(--ds-border-default);
+  background-image: repeating-linear-gradient(
+    -45deg,
+    transparent,
+    transparent 4px,
+    rgba(24, 24, 27, 0.055) 4px,
+    rgba(24, 24, 27, 0.055) 8px
+  );
+}
+
+/* Tamanhos de Status Badge */
+.ds-status-badge--xs {
+  --_height: calc(18px * var(--ds-density-scale));
+  --_px: 6px;
+  --_font: 10.5px;
+  gap: 4px;
+}
+
+.ds-status-badge--sm {
+  --_height: calc(20px * var(--ds-density-scale));
+  --_px: 8px;
+  --_font: 11px;
+  gap: 5px;
+}
+
+.ds-status-badge--lg {
+  --_height: calc(28px * var(--ds-density-scale));
+  --_px: 12px;
+  --_font: 13px;
+  gap: 7px;
+}
+
+/* Dot interno no Status Badge */
+.ds-status-badge__dot {
+  position: relative;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background-color: currentColor;
+  flex-shrink: 0;
+}
+
+.ds-status-badge__dot--hollow {
+  background-color: transparent;
+  border: 1.5px solid currentColor;
+}
+
+.ds-status-badge__dot--pulse::after {
+  content: '';
+  position: absolute;
+  inset: -1px;
+  border-radius: 50%;
+  border: 1.5px solid currentColor;
+  animation: ds-badge-pulse 1.8s var(--ds-ease-standard) infinite;
+}
+
+/* --------------------------------------------------------------------------
+   5. AVATAR AUXILIAR PARA SHOWCASE DE ÂNCORAS
+   -------------------------------------------------------------------------- */
+.ds-avatar {
+  width: calc(42px * var(--ds-density-scale));
+  height: calc(42px * var(--ds-density-scale));
+  border-radius: 50%;
+  background-color: var(--ds-neutral-200);
+  border: 1px solid var(--ds-border-default);
+  color: var(--ds-ink-primary);
+  font-weight: 700;
+  font-size: 14px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  user-select: none;
+}
+
+.ds-avatar--strong {
+  background-color: var(--ds-surface-strong);
+  border-color: var(--ds-surface-strong);
+  color: var(--ds-ink-on-strong);
+}
+
+.ds-avatar--square {
+  border-radius: var(--ds-radius-md);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ds-badge--pulse::after,
+  .ds-status-badge__dot--pulse::after,
+  .ds-badge.is-bumped {
+    animation: none !important;
+  }
+}

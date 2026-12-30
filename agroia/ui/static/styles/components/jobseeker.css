@@ -1,0 +1,876 @@
+/* ==========================================================================
+   COMPONENT: ÓRBITA JOBSEEKER & SERVICES WORKSPACE (MD3 Expressive Canonical)
+   Construído 100% sobre os primitivos nativos do Design System:
+   - .ds-nav-aside / .ds-nav-item / .ds-nav-bar (navigation.css)
+   - .ds-fab / .ds-connected-group / .ds-btn / .ds-icon-btn (button.css)
+   - .ds-search / .ds-search__bar (search.css)
+   - .ds-card / .ds-card__media / .ds-card__media-overlay (card.css)
+   - .ds-carousel--multi-browse (carousel.css)
+   - .ds-morph-loader / .ds-progress-wavy / .ds-skeleton-card / .ds-stepper (progress.css)
+   - .ds-chat-group / .ds-chat-bubble / .ds-chat-composer (chat.css)
+   - .ds-menu (menu.css) · .ds-list (list.css) · .ds-chip (chip.css)
+   ========================================================================== */
+
+/* --------------------------------------------------------------------------
+   1. PALCO RESPONSIVO DE DEMONSTRAÇÃO (.ds-talent-viewport-stage)
+   -------------------------------------------------------------------------- */
+.ds-talent-viewport-stage {
+  width: 100%;
+  max-width: 100%;
+  margin: 0 auto;
+  transition: max-width 340ms var(--ds-ease-spring);
+}
+
+.ds-talent-viewport-stage[data-viewport='tablet'] {
+  max-width: 780px;
+}
+
+.ds-talent-viewport-stage[data-viewport='mobile'] {
+  max-width: 396px;
+}
+
+/* --------------------------------------------------------------------------
+   2. SHELL CANÔNICO 3 SUPERFÍCIES FLUTUANTES (.ds-jb-shell)
+   Fiel à referência: Rail transparente à esquerda + Folha branca central (28px)
+   + Inspetor lilás suave à direita (28px) sobre canvas #f2edf4
+   -------------------------------------------------------------------------- */
+.ds-jb-shell {
+  container-type: inline-size;
+  container-name: jb-shell;
+  position: relative;
+  width: 100%;
+  height: 620px;
+  min-height: 560px;
+  padding: 12px 12px 12px 4px;
+  gap: 12px;
+  background-color: var(--ds-surface-canvas);
+  color: var(--ds-ink-primary);
+  border: 3px solid var(--ds-device-bezel-color, var(--ds-border-default));
+  border-radius: 28px;
+  box-shadow: var(--ds-shadow-4);
+  overflow: hidden;
+  display: flex;
+  align-items: stretch;
+  font-family: var(--ds-font-sans);
+  transition:
+    background-color var(--ds-duration-normal) var(--ds-ease-standard),
+    color var(--ds-duration-normal) var(--ds-ease-standard);
+}
+
+.ds-jb-shell--fullscreen {
+  width: 100vw;
+  height: 100vh;
+  min-height: 100vh;
+  border: none;
+  border-radius: 0;
+  box-shadow: none;
+  padding: 14px 16px 14px 6px;
+}
+
+[data-shape='sharp'] .ds-jb-shell:not(.ds-jb-shell--fullscreen) {
+  border-radius: 8px;
+}
+
+/* Integração limpa com .ds-nav-aside existente (navigation.css) */
+.ds-jb-shell > .ds-nav-aside {
+  width: 74px;
+  background-color: transparent;
+  border-right: none;
+  padding: 6px 6px 8px;
+  gap: 12px;
+  z-index: 12;
+}
+
+.ds-jb-shell > .ds-nav-aside.is-expanded {
+  width: 214px;
+  background-color: var(--ds-surface-canvas);
+  padding: 8px 10px;
+}
+
+.ds-jb-shell .ds-nav-aside__fab-wrap .ds-fab--primary {
+  --_bg: var(--ds-atelier-fab-bg, var(--ds-surface-strong));
+  --_fg: var(--ds-atelier-fab-fg, var(--ds-ink-on-strong));
+  width: 48px;
+  height: 48px;
+  border-radius: 15px;
+  box-shadow: none;
+}
+
+.ds-jb-shell > .ds-nav-aside.is-expanded .ds-nav-aside__fab-wrap .ds-fab--primary {
+  width: 100%;
+  gap: 10px;
+}
+
+.ds-jb-shell .ds-nav-item__icon-box {
+  width: 48px;
+  height: 30px;
+}
+
+/* Bottom Navigation Mobile usando .ds-nav-bar existente (navigation.css) */
+.ds-jb-mobile-bar {
+  display: none;
+}
+
+/* --------------------------------------------------------------------------
+   3. FOLHA CENTRAL BRANCA ARREDONDADA (.ds-jb-canvas)
+   -------------------------------------------------------------------------- */
+.ds-jb-canvas {
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+  background-color: var(--ds-surface-card);
+  border-radius: 26px;
+  display: flex;
+  flex-direction: column;
+  position: relative;
+  overflow: hidden;
+}
+
+[data-shape='sharp'] .ds-jb-canvas {
+  border-radius: 6px;
+}
+
+/* Barra Wavy Indeterminate de sincronização no topo da folha central */
+.ds-jb-top-wave {
+  position: absolute;
+  top: 0;
+  left: 18px;
+  right: 18px;
+  z-index: 20;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 160ms var(--ds-ease-standard);
+}
+
+.ds-jb-top-wave.is-active {
+  opacity: 1;
+}
+
+/* Top Toolbar Fiel à Referência: Marca + Connected [All|Starred] + Search + Connected [List|Grid] + Avatar */
+.ds-jb-toolbar {
+  padding: 16px 22px 10px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-shrink: 0;
+}
+
+.ds-jb-brand-glyph {
+  width: 30px;
+  height: 30px;
+  color: var(--ds-surface-strong);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.ds-jb-filter-toggle {
+  width: auto;
+  flex-shrink: 0;
+}
+
+.ds-jb-filter-toggle .ds-connected-btn {
+  padding-inline: 16px;
+  min-height: 38px;
+  font-size: 12.5px;
+}
+
+/* Estilização da .ds-search existente (search.css) como cápsula central */
+.ds-jb-toolbar .ds-search {
+  flex: 1;
+  min-width: 140px;
+  max-width: 380px;
+  margin-inline: auto;
+}
+
+.ds-jb-toolbar .ds-search__bar {
+  min-height: 40px;
+  padding: 0 14px 0 18px;
+  background-color: var(--ds-atelier-search-bg, var(--ds-surface-elevated));
+  border-radius: var(--ds-radius-pill);
+}
+
+.ds-jb-toolbar .ds-search__input {
+  text-align: center;
+  font-size: 12.5px;
+}
+
+.ds-jb-toolbar .ds-search__input:focus {
+  text-align: left;
+}
+
+.ds-jb-view-toggle {
+  width: auto;
+  flex-shrink: 0;
+}
+
+.ds-jb-view-toggle .ds-connected-btn {
+  width: 38px;
+  min-height: 38px;
+  padding-inline: 0;
+}
+
+.ds-jb-user-btn {
+  appearance: none;
+  border: none;
+  padding: 0;
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  overflow: hidden;
+  cursor: pointer;
+  flex-shrink: 0;
+  background-color: var(--ds-surface-tonal);
+  background-size: 204% 204%;
+  background-position: 98% 98%;
+  transition: transform var(--ds-duration-fast) var(--ds-ease-spring);
+}
+
+.ds-jb-user-btn:hover {
+  transform: scale(1.05);
+}
+
+/* Corpo rolável da Folha Central */
+.ds-jb-scroll {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  scrollbar-width: none;
+  padding: 6px 22px 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.ds-jb-scroll::-webkit-scrollbar {
+  display: none;
+}
+
+.ds-jb-section-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+
+.ds-jb-section-title {
+  margin: 0;
+  font-size: 13.5px;
+  font-weight: 600;
+  color: var(--ds-ink-primary);
+  letter-spacing: -0.01em;
+}
+
+/* --------------------------------------------------------------------------
+   4. ROW 1: "SECTIONS" — CARDS VERTICAIS FOTOGRÁFICOS (.ds-jb-section-card)
+   Compõe .ds-card + .ds-card__media-overlay + anel duplo #65558f ao selecionar
+   -------------------------------------------------------------------------- */
+.ds-jb-sections-strip {
+  display: flex;
+  align-items: stretch;
+  gap: 12px;
+  overflow-x: auto;
+  scrollbar-width: none;
+  padding: 4px 4px 6px;
+  margin: -4px;
+}
+
+.ds-jb-sections-strip::-webkit-scrollbar {
+  display: none;
+}
+
+.ds-card.ds-jb-section-card {
+  width: 142px;
+  height: 184px;
+  flex: 0 0 142px;
+  border-radius: 16px;
+  border: none;
+  background-color: var(--ds-neutral-800);
+  color: #ffffff;
+}
+
+.ds-jb-section-card__img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition:
+    transform 360ms var(--ds-ease-standard),
+    filter 260ms var(--ds-ease-standard);
+}
+
+.ds-jb-section-card:hover .ds-jb-section-card__img {
+  transform: scale(1.04);
+}
+
+/* Estado selecionado idêntico à referência ("Tremorgio Hike Weekend"): anel #65558f + gap branco */
+.ds-card.ds-jb-section-card[aria-selected='true'] {
+  outline: 2.5px solid var(--ds-atelier-ring, var(--ds-surface-strong));
+  outline-offset: 2px;
+}
+
+.ds-card.ds-jb-section-card[aria-selected='true'] .ds-jb-section-card__img {
+  filter: saturate(1.05) brightness(0.95);
+}
+
+.ds-jb-section-card__center-icon {
+  position: absolute;
+  inset: 0 0 28px 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #ffffff;
+  pointer-events: none;
+  z-index: 2;
+  filter: drop-shadow(0 2px 8px rgba(0, 0, 0, 0.36));
+}
+
+.ds-jb-section-card__center-icon .ds-icon {
+  width: 30px;
+  height: 30px;
+  stroke-width: 1.75;
+}
+
+.ds-jb-section-card .ds-card__media-overlay {
+  padding: 28px 10px 10px 12px;
+  background: linear-gradient(to top, rgba(16, 14, 24, 0.82) 0%, rgba(16, 14, 24, 0.32) 58%, transparent 100%);
+  flex-direction: row;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 4px;
+  z-index: 2;
+}
+
+.ds-jb-section-card[aria-selected='true'] .ds-card__media-overlay {
+  backdrop-filter: blur(2px);
+}
+
+.ds-jb-section-card__meta {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.ds-jb-section-card__name {
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.22;
+  color: #ffffff;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.ds-jb-section-card__sub {
+  font-size: 10px;
+  color: rgba(255, 255, 255, 0.82);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.ds-jb-kebab-light {
+  color: #ffffff !important;
+  width: 26px !important;
+  height: 26px !important;
+  flex-shrink: 0;
+}
+
+/* --------------------------------------------------------------------------
+   5. ROW 2: "PAGES" — GRADE DE 4 CARDS (.ds-jb-page-card)
+   Compõe .ds-card + .ds-card__media (16:10) + título + sub + menu ⋮
+   -------------------------------------------------------------------------- */
+.ds-jb-pages-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.ds-card.ds-jb-page-card {
+  --_bg: var(--ds-atelier-page-card-bg, var(--ds-surface-elevated));
+  --_radius: 16px;
+  border: 1.5px solid transparent;
+  overflow: visible;
+}
+
+.ds-card.ds-jb-page-card[aria-selected='true'] {
+  border-color: var(--ds-atelier-ring, var(--ds-surface-strong));
+  --_bg: var(--ds-surface-tonal);
+}
+
+.ds-jb-page-card .ds-card__media {
+  aspect-ratio: 16 / 11;
+  border-radius: 14px;
+  border-bottom: none;
+  background-color: var(--ds-surface-tonal);
+  overflow: hidden;
+}
+
+.ds-jb-page-card .ds-card__media img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+/* Miniatura gráfica de Currículo / Match Sheet (idêntica a "Work list 01" da referência!) */
+.ds-jb-doc-art {
+  width: 100%;
+  height: 100%;
+  background-color: #f1edf9;
+  padding: 12px 18px 0;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+}
+
+.ds-jb-doc-art__sheet {
+  width: 100%;
+  height: 100%;
+  background-color: #ffffff;
+  border-radius: 6px 6px 0 0;
+  box-shadow: 0 2px 8px rgba(40, 30, 70, 0.08);
+  padding: 10px 10px 6px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.ds-jb-doc-art__line {
+  height: 3px;
+  border-radius: 2px;
+  background-color: #7c788c;
+  opacity: 0.72;
+}
+
+.ds-jb-page-card__foot {
+  padding: 10px 8px 10px 10px;
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 4px;
+}
+
+.ds-jb-page-card__info {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.ds-jb-page-card__title {
+  margin: 0;
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.28;
+  color: var(--ds-ink-primary);
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.ds-jb-page-card__meta {
+  font-size: 10.5px;
+  color: var(--ds-ink-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* --------------------------------------------------------------------------
+   6. PAINEL DIREITO FLUTUANTE — INSPETOR EXPRESSIVE (.ds-jb-inspector)
+   Fiel à referência: Título + Multi-browse (Large 22px + Capsule 999px)
+   + "Who was there" (Avatar + 4-Lobe Morph Clover) + Mapa Pastel & Detalhes
+   -------------------------------------------------------------------------- */
+.ds-jb-inspector {
+  width: 298px;
+  flex-shrink: 0;
+  background-color: var(--ds-atelier-inspector-bg, var(--ds-surface-elevated));
+  border-radius: 26px;
+  padding: 18px 18px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  overflow-y: auto;
+  scrollbar-width: none;
+  position: relative;
+}
+
+.ds-jb-inspector::-webkit-scrollbar {
+  display: none;
+}
+
+[data-shape='sharp'] .ds-jb-inspector {
+  border-radius: 6px;
+}
+
+.ds-jb-inspector__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 2px 4px 0;
+}
+
+.ds-jb-inspector__title {
+  margin: 0;
+  font-size: 14.5px;
+  font-weight: 500;
+  line-height: 1.28;
+  letter-spacing: -0.01em;
+  color: var(--ds-ink-primary);
+}
+
+.ds-jb-inspector__close-mobile {
+  display: none;
+}
+
+/* Multi-browse no Inspetor: Slide grande (22px) + Cápsula estreita (999px) à direita! */
+.ds-jb-inspector .ds-carousel--compact {
+  --_height: 154px;
+  --_gap: 8px;
+}
+
+.ds-jb-inspector .ds-carousel--multi-browse .ds-carousel__slide.is-large {
+  width: calc(100% - 50px);
+  border-radius: 22px;
+}
+
+.ds-jb-inspector .ds-carousel--multi-browse .ds-carousel__slide.is-medium,
+.ds-jb-inspector .ds-carousel--multi-browse .ds-carousel__slide.is-small {
+  width: 42px;
+  border-radius: 999px;
+}
+
+.ds-jb-inspector__block {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.ds-jb-inspector__label {
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--ds-ink-secondary);
+}
+
+.ds-jb-who-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.ds-jb-who-avatar {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  background-color: var(--ds-surface-tonal);
+  background-size: 206% 206%;
+  background-repeat: no-repeat;
+  flex-shrink: 0;
+  position: relative;
+}
+
+/* Botão trevo / Shape-Morphing ao lado do avatar (idêntico à referência!) */
+.ds-jb-clover-btn {
+  appearance: none;
+  border: none;
+  background: transparent;
+  padding: 0;
+  width: 28px;
+  height: 28px;
+  color: var(--ds-atelier-ring, var(--ds-surface-strong));
+  opacity: 0.78;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition:
+    opacity var(--ds-duration-fast) var(--ds-ease-standard),
+    transform var(--ds-duration-fast) var(--ds-ease-spring);
+}
+
+.ds-jb-clover-btn:hover {
+  opacity: 1;
+  transform: scale(1.1);
+}
+
+/* Mapa Pastel Vetorial de Oportunidades / Estúdio ("Section details") */
+.ds-jb-map-card {
+  border-radius: 16px;
+  overflow: hidden;
+  border: 1px solid var(--ds-border-subtle);
+  background-color: #e4f3e8;
+  position: relative;
+  height: 118px;
+  flex-shrink: 0;
+}
+
+.ds-jb-map-card svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.ds-jb-map-badge {
+  position: absolute;
+  left: 8px;
+  bottom: 8px;
+  padding: 3px 9px;
+  border-radius: var(--ds-radius-pill);
+  background-color: rgba(255, 255, 255, 0.9);
+  backdrop-filter: blur(4px);
+  font-size: 10.5px;
+  font-weight: 600;
+  color: var(--ds-ink-primary);
+  box-shadow: var(--ds-shadow-1);
+}
+
+/* --------------------------------------------------------------------------
+   7. OVERLAY SCOPED COM SHAPE-MORPHING LOADER & CHAT INTEGRADO
+   -------------------------------------------------------------------------- */
+.ds-jb-morph-scrim {
+  position: absolute;
+  inset: 0;
+  z-index: 30;
+  background-color: color-mix(in srgb, var(--ds-surface-card) 78%, transparent);
+  backdrop-filter: blur(4px);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 180ms var(--ds-ease-standard);
+}
+
+.ds-jb-morph-scrim.is-visible {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+/* Chat com Profissionais dentro da Folha Branca Central */
+.ds-jb-chat-layout {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: 220px minmax(0, 1fr);
+  border-top: 1px solid var(--ds-border-subtle);
+}
+
+.ds-jb-chat-contacts {
+  border-right: 1px solid var(--ds-border-subtle);
+  padding: 12px;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.ds-jb-chat-contact {
+  appearance: none;
+  border: none;
+  background: transparent;
+  width: 100%;
+  padding: 9px 10px;
+  border-radius: 14px;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  text-align: left;
+  cursor: pointer;
+  font-family: var(--ds-font-sans);
+  color: var(--ds-ink-primary);
+  transition: background-color var(--ds-duration-fast) var(--ds-ease-standard);
+}
+
+.ds-jb-chat-contact:hover {
+  background-color: var(--ds-surface-elevated);
+}
+
+.ds-jb-chat-contact[aria-selected='true'] {
+  background-color: var(--ds-surface-tonal);
+  font-weight: 600;
+}
+
+.ds-jb-chat-room {
+  min-width: 0;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.ds-jb-chat-stream {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 14px 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.ds-proposal-card {
+  margin-top: 4px;
+  padding: 12px 14px;
+  border-radius: 16px;
+  background-color: var(--ds-surface-elevated);
+  border: 1.5px solid var(--ds-atelier-ring, var(--ds-border-strong));
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  max-width: 300px;
+}
+
+.ds-proposal-card__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 10.5px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--ds-accent-ink);
+}
+
+.ds-proposal-card__title {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--ds-ink-primary);
+}
+
+.ds-proposal-card__price {
+  font-family: var(--ds-font-mono);
+  font-size: 12.5px;
+  font-weight: 700;
+  color: var(--ds-ink-primary);
+}
+
+.ds-typing-morph {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 14px 6px 10px;
+  border-radius: 18px 18px 18px 4px;
+  background-color: var(--ds-surface-tonal);
+  color: var(--ds-ink-primary);
+  font-size: 12px;
+  font-weight: 500;
+  align-self: flex-start;
+}
+
+/* Classes utilitárias mantidas para compatibilidade da doc page */
+.ds-pro-avatar--q1 { background-position: 4% 4%; }
+.ds-pro-avatar--q2 { background-position: 96% 4%; }
+.ds-pro-avatar--q3 { background-position: 4% 96%; }
+.ds-pro-avatar--q4 { background-position: 96% 96%; }
+
+/* --------------------------------------------------------------------------
+   8. RESPONSIVIDADE @CONTAINER (TABLET <= 880px & MOBILE <= 620px)
+   -------------------------------------------------------------------------- */
+@container jb-shell (max-width: 900px) {
+  .ds-jb-pages-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .ds-jb-inspector {
+    position: absolute;
+    top: 10px;
+    right: 10px;
+    bottom: 10px;
+    width: min(310px, 86cqw);
+    z-index: 25;
+    box-shadow: var(--ds-shadow-4);
+    border: 1px solid var(--ds-border-subtle);
+    transform: translateX(110%);
+    transition: transform 260ms var(--ds-ease-standard);
+  }
+
+  .ds-jb-shell.is-inspector-open .ds-jb-inspector {
+    transform: translateX(0);
+  }
+
+  .ds-jb-inspector__close-mobile {
+    display: inline-flex;
+  }
+}
+
+@container jb-shell (max-width: 620px) {
+  .ds-jb-shell {
+    flex-direction: column;
+    padding: 8px 8px 0;
+    gap: 8px;
+  }
+
+  .ds-jb-shell > .ds-nav-aside {
+    display: none;
+  }
+
+  .ds-jb-mobile-bar {
+    display: flex;
+    min-height: 62px;
+    padding: 6px 4px 8px;
+    margin: 0 -8px;
+    border-radius: 0;
+  }
+
+  .ds-jb-toolbar {
+    flex-wrap: wrap;
+    padding: 12px 14px 8px;
+    gap: 8px;
+  }
+
+  .ds-jb-toolbar .ds-search {
+    order: 5;
+    max-width: 100%;
+    flex-basis: 100%;
+  }
+
+  .ds-jb-scroll {
+    padding: 6px 14px 16px;
+  }
+
+  .ds-jb-chat-layout {
+    grid-template-columns: 1fr;
+  }
+
+  .ds-jb-chat-layout.is-room-active .ds-jb-chat-contacts {
+    display: none;
+  }
+
+  .ds-jb-chat-layout:not(.is-room-active) .ds-jb-chat-room {
+    display: none;
+  }
+
+  .ds-jb-inspector {
+    left: 8px;
+    right: 8px;
+    top: auto;
+    bottom: 68px;
+    width: auto;
+    max-height: 76%;
+    transform: translateY(115%);
+  }
+
+  .ds-jb-shell.is-inspector-open .ds-jb-inspector {
+    transform: translateY(0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ds-talent-viewport-stage,
+  .ds-jb-section-card__img,
+  .ds-jb-inspector,
+  .ds-jb-morph-scrim {
+    transition: none;
+  }
+}

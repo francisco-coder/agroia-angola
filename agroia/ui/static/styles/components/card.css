@@ -1,0 +1,444 @@
+/* ==========================================================================
+   COMPONENT: CARDS (MD3 Complete + SuperSet Extensions)
+   Inclui:
+   1. Variantes MD3: Elevated, Filled, Outlined
+   2. Estados MD3: Interactive (Hover/Focus/Press), Selectable, Dragged, Disabled
+   3. Anatomia Modular: Media (Top / Overlay / Horizontal), Header, Body, Footer
+   4. Expandable / Accordion Card (CSS Grid 0fr -> 1fr)
+   5. Sortable / Draggable Cards reais + Hover-Reveal Actions
+   6. KPI / Metric Card + Bento Grid Layout
+   ========================================================================== */
+
+/* --------------------------------------------------------------------------
+   1. SUPERFÍCIE BASE (.ds-card)
+   -------------------------------------------------------------------------- */
+.ds-card {
+  --_bg: var(--ds-surface-card);
+  --_border: transparent;
+  --_shadow: none;
+  --_pad: calc(18px * var(--ds-density-scale));
+  --_radius: var(--ds-radius-lg);
+
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  isolation: isolate;
+  overflow: hidden;
+  background-color: var(--_bg);
+  color: var(--ds-ink-primary);
+  border: 1px solid var(--_border);
+  border-radius: var(--_radius);
+  box-shadow: var(--_shadow);
+  font-family: var(--ds-font-sans);
+  text-align: left;
+  transition:
+    background-color var(--ds-duration-normal) var(--ds-ease-standard),
+    border-color var(--ds-duration-normal) var(--ds-ease-standard),
+    box-shadow var(--ds-duration-normal) var(--ds-ease-standard),
+    transform var(--ds-duration-fast) var(--ds-ease-spring);
+}
+
+[data-shape='rounded'] .ds-card {
+  --_radius: var(--ds-radius-md);
+}
+
+[data-shape='sharp'] .ds-card {
+  --_radius: 4px;
+}
+
+/* Variantes MD3 */
+.ds-card--elevated {
+  --_bg: var(--ds-surface-card);
+  --_shadow: var(--ds-shadow-1);
+}
+
+.ds-card--filled {
+  --_bg: var(--ds-neutral-150);
+}
+
+.ds-card--outlined {
+  --_bg: var(--ds-surface-card);
+  --_border: var(--ds-border-default);
+}
+
+/* --------------------------------------------------------------------------
+   2. ESTADOS INTERATIVOS, SELECIONÁVEIS & DRAGGED
+   -------------------------------------------------------------------------- */
+.ds-card--interactive,
+.ds-card--selectable {
+  cursor: pointer;
+  user-select: none;
+}
+
+.ds-card--interactive::before,
+.ds-card--selectable::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background-color: currentColor;
+  opacity: 0;
+  pointer-events: none;
+  z-index: 0;
+  transition: opacity var(--ds-duration-fast) var(--ds-ease-standard);
+}
+
+.ds-card > :not(.ds-ripple-host) {
+  position: relative;
+  z-index: 1;
+}
+
+.ds-card--interactive:hover:not([aria-disabled='true'])::before,
+.ds-card--selectable:hover:not([aria-disabled='true'])::before {
+  opacity: 0.04;
+}
+
+.ds-card--elevated.ds-card--interactive:hover:not([aria-disabled='true']),
+.ds-card--elevated.ds-card--selectable:hover:not([aria-disabled='true']) {
+  --_shadow: var(--ds-shadow-2);
+  transform: translateY(-1px);
+}
+
+.ds-card--outlined.ds-card--interactive:hover:not([aria-disabled='true']),
+.ds-card--outlined.ds-card--selectable:hover:not([aria-disabled='true']) {
+  --_border: var(--ds-border-strong);
+}
+
+.ds-card--interactive:active:not([aria-disabled='true']),
+.ds-card--selectable:active:not([aria-disabled='true']) {
+  transform: scale(0.99);
+}
+
+.ds-card--interactive:active:not([aria-disabled='true'])::before,
+.ds-card--selectable:active:not([aria-disabled='true'])::before {
+  opacity: 0.08;
+}
+
+.ds-card:focus-visible {
+  outline: var(--ds-focus-ring-width) solid var(--ds-focus-ring-color);
+  outline-offset: 2px;
+}
+
+/* Disabled */
+.ds-card[aria-disabled='true'] {
+  opacity: 0.52;
+  cursor: not-allowed;
+  box-shadow: none;
+  transform: none;
+}
+
+/* Selectable Card (Single Radio / Multi Checkbox) */
+.ds-card--selectable[aria-checked='true'],
+.ds-card--selectable[aria-pressed='true'] {
+  --_bg: var(--ds-neutral-100);
+  --_border: var(--ds-surface-strong);
+  box-shadow:
+    inset 0 0 0 1px var(--ds-surface-strong),
+    var(--_shadow);
+}
+
+.ds-card__check {
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  border: 1.5px solid var(--ds-border-strong);
+  background-color: var(--ds-surface-card);
+  color: var(--ds-ink-on-strong);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  transition:
+    background-color var(--ds-duration-fast) var(--ds-ease-standard),
+    border-color var(--ds-duration-fast) var(--ds-ease-standard),
+    transform var(--ds-duration-fast) var(--ds-ease-spring);
+}
+
+.ds-card__check--square {
+  border-radius: 5px;
+}
+
+.ds-card__check .ds-icon {
+  font-size: 13px;
+  opacity: 0;
+  transform: scale(0.5);
+  transition:
+    opacity var(--ds-duration-fast) var(--ds-ease-standard),
+    transform var(--ds-duration-fast) var(--ds-ease-spring);
+}
+
+.ds-card--selectable[aria-checked='true'] .ds-card__check,
+.ds-card--selectable[aria-pressed='true'] .ds-card__check {
+  background-color: var(--ds-surface-strong);
+  border-color: var(--ds-surface-strong);
+}
+
+.ds-card--selectable[aria-checked='true'] .ds-card__check .ds-icon,
+.ds-card--selectable[aria-pressed='true'] .ds-card__check .ds-icon {
+  opacity: 1;
+  transform: scale(1);
+}
+
+/* Dragged State (MD3 Elevação Máxima + Reordenação Real) */
+.ds-card--draggable .ds-card__drag-handle {
+  cursor: grab;
+  color: var(--ds-ink-muted);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 4px;
+  border-radius: var(--ds-radius-xs);
+}
+
+.ds-card--draggable .ds-card__drag-handle:hover {
+  background-color: var(--ds-neutral-200);
+  color: var(--ds-ink-primary);
+}
+
+.ds-card.is-dragging {
+  opacity: 0.92;
+  --_shadow: var(--ds-shadow-4);
+  --_border: var(--ds-surface-strong);
+  transform: scale(1.02);
+  z-index: 10;
+  cursor: grabbing;
+}
+
+.ds-card.is-drag-over {
+  outline: 2px dashed var(--ds-surface-strong);
+  outline-offset: 2px;
+}
+
+/* --------------------------------------------------------------------------
+   3. ANATOMIA MODULAR (MEDIA, HEADER, BODY, FOOTER, HORIZONTAL)
+   -------------------------------------------------------------------------- */
+.ds-card__media {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  background-color: var(--ds-neutral-150);
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--ds-ink-muted);
+  border-bottom: 1px solid var(--ds-border-subtle);
+}
+
+.ds-card--filled .ds-card__media {
+  background-color: var(--ds-neutral-200);
+  border-bottom-color: rgba(24, 24, 27, 0.08);
+}
+
+.ds-card__media-overlay {
+  position: absolute;
+  inset: auto 0 0 0;
+  padding: 20px var(--_pad) 14px;
+  background: linear-gradient(to top, rgba(9, 9, 11, 0.72), transparent);
+  color: var(--ds-neutral-0);
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.ds-card__header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  padding: var(--_pad) var(--_pad) 0;
+}
+
+.ds-card__header-start {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+}
+
+.ds-card__titles {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.ds-card__title {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 700;
+  letter-spacing: -0.015em;
+  line-height: 1.3;
+  color: var(--ds-ink-primary);
+}
+
+.ds-card__subtitle {
+  margin: 0;
+  font-size: 12px;
+  color: var(--ds-ink-muted);
+}
+
+.ds-card__body {
+  padding: calc(12px * var(--ds-density-scale)) var(--_pad) var(--_pad);
+  font-size: 13px;
+  color: var(--ds-ink-secondary);
+  line-height: 1.5;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  flex: 1;
+}
+
+.ds-card__header + .ds-card__body {
+  padding-top: 10px;
+}
+
+.ds-card__footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 0 var(--_pad) var(--_pad);
+}
+
+.ds-card__footer--divided {
+  padding-top: 12px;
+  border-top: 1px solid var(--ds-border-subtle);
+}
+
+.ds-card__actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin-left: auto;
+}
+
+/* Horizontal Card */
+.ds-card--horizontal {
+  flex-direction: row;
+  align-items: stretch;
+}
+
+.ds-card--horizontal .ds-card__media {
+  width: 128px;
+  min-height: 100%;
+  aspect-ratio: auto;
+  flex-shrink: 0;
+  border-bottom: none;
+  border-right: 1px solid var(--ds-border-subtle);
+}
+
+.ds-card--horizontal .ds-card__content {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+/* Hover-Reveal Actions (SuperSet) */
+.ds-card__hover-actions {
+  opacity: 0;
+  transform: translateY(2px);
+  transition:
+    opacity var(--ds-duration-fast) var(--ds-ease-standard),
+    transform var(--ds-duration-fast) var(--ds-ease-standard);
+}
+
+.ds-card:hover .ds-card__hover-actions,
+.ds-card:focus-within .ds-card__hover-actions {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+/* --------------------------------------------------------------------------
+   4. EXPANDABLE / ACCORDION CARD (SuperSet)
+   -------------------------------------------------------------------------- */
+.ds-card__collapse {
+  display: grid;
+  grid-template-rows: 0fr;
+  transition: grid-template-rows var(--ds-duration-normal) var(--ds-ease-standard);
+}
+
+.ds-card__collapse.is-open {
+  grid-template-rows: 1fr;
+}
+
+.ds-card__collapse-inner {
+  overflow: hidden;
+}
+
+.ds-card__expand-btn .ds-icon {
+  transition: transform var(--ds-duration-fast) var(--ds-ease-standard);
+}
+
+.ds-card__expand-btn[aria-expanded='true'] .ds-icon {
+  transform: rotate(180deg);
+}
+
+/* --------------------------------------------------------------------------
+   5. KPI / METRIC CARD & BENTO GRID LAYOUT (SuperSet)
+   -------------------------------------------------------------------------- */
+.ds-cards-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+  gap: 16px;
+}
+
+.ds-bento-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 14px;
+}
+
+.ds-bento--span-2 {
+  grid-column: span 2;
+}
+
+.ds-bento--row-2 {
+  grid-row: span 2;
+}
+
+@media (max-width: 900px) {
+  .ds-bento-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media (max-width: 560px) {
+  .ds-bento-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .ds-bento--span-2,
+  .ds-bento--row-2 {
+    grid-column: span 1;
+    grid-row: span 1;
+  }
+
+  .ds-card--horizontal {
+    flex-direction: column;
+  }
+
+  .ds-card--horizontal .ds-card__media {
+    width: 100%;
+    height: 140px;
+    border-right: none;
+    border-bottom: 1px solid var(--ds-border-subtle);
+  }
+}
+
+.ds-kpi-value {
+  font-size: 28px;
+  font-weight: 700;
+  letter-spacing: -0.025em;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.1;
+  color: var(--ds-ink-primary);
+}
+
+.ds-kpi-sparkline {
+  width: 100%;
+  height: 36px;
+  color: var(--ds-ink-primary);
+}

@@ -1,0 +1,361 @@
+/* ==========================================================================
+   COMPONENT: CHIPS (MD3 Complete + SuperSet Extensions)
+   Inclui:
+   1. Assist Chips (Outlined & Elevated)
+   2. Filter Chips (Single/Multi-select + Checkmark animado + Dropdown Menu)
+   3. Input Chips (Avatar + Botão Remover animado + Tag Input Combobox)
+   4. Suggestion Chips (Outlined & Elevated)
+   5. Extensões: Tamanhos SM/MD/LG, Chip Input (Enter/Backspace), Collapsible +N
+   ========================================================================== */
+
+/* --------------------------------------------------------------------------
+   1. BASE CHIP (.ds-chip)
+   -------------------------------------------------------------------------- */
+.ds-chip {
+  --_height: calc(32px * var(--ds-density-scale));
+  --_px: calc(12px * var(--ds-density-scale));
+  --_bg: transparent;
+  --_fg: var(--ds-ink-primary);
+  --_border: var(--ds-border-default);
+  --_shadow: none;
+  --_radius: var(--ds-radius-sm);
+
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  isolation: isolate;
+  height: var(--_height);
+  padding-inline: var(--_px);
+  border: 1px solid var(--_border);
+  border-radius: var(--_radius);
+  background-color: var(--_bg);
+  color: var(--_fg);
+  box-shadow: var(--_shadow);
+  font-family: var(--ds-font-sans);
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 1;
+  white-space: nowrap;
+  user-select: none;
+  cursor: pointer;
+  transition:
+    background-color var(--ds-duration-fast) var(--ds-ease-standard),
+    border-color var(--ds-duration-fast) var(--ds-ease-standard),
+    box-shadow var(--ds-duration-fast) var(--ds-ease-standard),
+    transform var(--ds-duration-fast) var(--ds-ease-spring),
+    opacity var(--ds-duration-fast) var(--ds-ease-standard);
+}
+
+[data-shape='pill'] .ds-chip {
+  --_radius: var(--ds-radius-pill);
+}
+
+[data-shape='rounded'] .ds-chip {
+  --_radius: var(--ds-radius-sm);
+}
+
+[data-shape='sharp'] .ds-chip {
+  --_radius: 3px;
+}
+
+.ds-chip::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background-color: currentColor;
+  opacity: 0;
+  pointer-events: none;
+  z-index: 0;
+  transition: opacity var(--ds-duration-fast) var(--ds-ease-standard);
+}
+
+.ds-chip > * {
+  position: relative;
+  z-index: 1;
+}
+
+.ds-chip .ds-icon {
+  font-size: 16px;
+  color: var(--ds-ink-secondary);
+}
+
+/* Ajuste óptico quando tem ícone inicial, avatar ou botão remover */
+.ds-chip:has(> .ds-icon:first-child),
+.ds-chip:has(> .ds-chip__check:first-child) {
+  padding-inline-start: calc(8px * var(--ds-density-scale));
+}
+
+.ds-chip:has(> .ds-chip__avatar:first-child) {
+  padding-inline-start: 4px;
+}
+
+.ds-chip:has(> .ds-chip__remove) {
+  padding-inline-end: 4px;
+}
+
+/* Hover / Focus / Active */
+.ds-chip:hover:not(:disabled):not([aria-disabled='true'])::before {
+  opacity: 0.06;
+}
+
+.ds-chip:focus-visible {
+  outline: var(--ds-focus-ring-width) solid var(--ds-focus-ring-color);
+  outline-offset: 2px;
+}
+
+.ds-chip:active:not(:disabled):not([aria-disabled='true']) {
+  transform: scale(0.97);
+}
+
+/* Variante Elevated (MD3) */
+.ds-chip--elevated {
+  --_bg: var(--ds-surface-card);
+  --_border: var(--ds-border-subtle);
+  --_shadow: var(--ds-shadow-1);
+}
+
+.ds-chip--elevated:hover:not(:disabled):not([aria-disabled='true']) {
+  --_shadow: var(--ds-shadow-2);
+}
+
+/* Estado Selecionado (Filter Chip & Input Chip) */
+.ds-chip[aria-pressed='true'],
+.ds-chip[aria-selected='true'] {
+  --_bg: var(--ds-surface-tonal);
+  --_border: transparent;
+  font-weight: 600;
+}
+
+.ds-chip[aria-pressed='true'] .ds-icon,
+.ds-chip[aria-selected='true'] .ds-icon {
+  color: var(--ds-ink-primary);
+}
+
+.ds-chip--elevated[aria-pressed='true'] {
+  --_bg: var(--ds-surface-tonal-active);
+  --_shadow: var(--ds-shadow-1);
+}
+
+/* Disabled */
+.ds-chip:disabled,
+.ds-chip[aria-disabled='true'] {
+  opacity: 0.45;
+  cursor: not-allowed;
+  box-shadow: none;
+  transform: none;
+}
+
+/* Tamanhos */
+.ds-chip--sm {
+  --_height: calc(26px * var(--ds-density-scale));
+  --_px: calc(10px * var(--ds-density-scale));
+  font-size: 12px;
+}
+
+.ds-chip--lg {
+  --_height: calc(38px * var(--ds-density-scale));
+  --_px: calc(16px * var(--ds-density-scale));
+  font-size: 14px;
+}
+
+/* Checkmark Animado no Filter Chip */
+.ds-chip__check {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 0;
+  opacity: 0;
+  overflow: hidden;
+  margin-inline-end: -6px;
+  transform: scale(0.6);
+  transition:
+    width var(--ds-duration-fast) var(--ds-ease-standard),
+    opacity var(--ds-duration-fast) var(--ds-ease-standard),
+    margin var(--ds-duration-fast) var(--ds-ease-standard),
+    transform var(--ds-duration-fast) var(--ds-ease-spring);
+}
+
+.ds-chip[aria-pressed='true'] .ds-chip__check,
+.ds-chip[aria-selected='true'] .ds-chip__check {
+  width: 16px;
+  opacity: 1;
+  margin-inline-end: 0;
+  transform: scale(1);
+}
+
+/* Se o Filter Chip também tiver um ícone inicial, oculta-o quando selecionado */
+.ds-chip[aria-pressed='true'] .ds-chip__lead-icon {
+  display: none;
+}
+
+/* Avatar Interno (Input Chip) */
+.ds-chip__avatar {
+  width: calc(24px * var(--ds-density-scale));
+  height: calc(24px * var(--ds-density-scale));
+  border-radius: 50%;
+  background-color: var(--ds-surface-strong);
+  color: var(--ds-ink-on-strong);
+  font-size: 10px;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+/* Botão Remover (×) dentro de Input Chip */
+.ds-chip__remove {
+  width: 22px;
+  height: 22px;
+  padding: 0;
+  margin: 0;
+  border: none;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--ds-ink-secondary);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition:
+    background-color var(--ds-duration-fast) var(--ds-ease-standard),
+    color var(--ds-duration-fast) var(--ds-ease-standard);
+}
+
+.ds-chip__remove:hover {
+  background-color: rgba(24, 24, 27, 0.12);
+  color: var(--ds-ink-primary);
+}
+
+.ds-chip__remove .ds-icon {
+  font-size: 14px;
+}
+
+.ds-chip.is-removing {
+  opacity: 0;
+  transform: scale(0.72);
+  pointer-events: none;
+}
+
+/* Chevron de Dropdown no Filter Chip */
+.ds-chip__chevron {
+  transition: transform var(--ds-duration-fast) var(--ds-ease-standard);
+}
+
+.ds-chip[aria-expanded='true'] .ds-chip__chevron {
+  transform: rotate(180deg);
+}
+
+/* --------------------------------------------------------------------------
+   2. CHIP GROUP & FILTER DROPDOWN POPOVER
+   -------------------------------------------------------------------------- */
+.ds-chip-group {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.ds-chip-anchor {
+  position: relative;
+  display: inline-flex;
+}
+
+.ds-chip-menu {
+  position: absolute;
+  top: calc(100% + 6px);
+  left: 0;
+  min-width: 170px;
+  padding: 6px;
+  border: 1px solid var(--ds-border-subtle);
+  border-radius: var(--ds-radius-md);
+  background-color: var(--ds-surface-card);
+  box-shadow: var(--ds-shadow-3);
+  z-index: 40;
+  display: none;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.ds-chip-menu.is-open {
+  display: flex;
+}
+
+.ds-chip-menu__item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  width: 100%;
+  padding: 8px 10px;
+  border: none;
+  border-radius: var(--ds-radius-xs);
+  background: transparent;
+  color: var(--ds-ink-primary);
+  font-family: var(--ds-font-sans);
+  font-size: 13px;
+  font-weight: 500;
+  text-align: left;
+  cursor: pointer;
+}
+
+.ds-chip-menu__item:hover {
+  background-color: var(--ds-neutral-100);
+}
+
+.ds-chip-menu__item.is-selected {
+  font-weight: 600;
+  background-color: var(--ds-neutral-150);
+}
+
+/* --------------------------------------------------------------------------
+   3. INTERACTIVE TAG INPUT / CHIP COMBOBOX (SuperSet)
+   -------------------------------------------------------------------------- */
+.ds-chip-input {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  min-height: calc(46px * var(--ds-density-scale));
+  padding: 6px 10px;
+  border: 1px solid var(--ds-border-default);
+  border-radius: var(--ds-radius-md);
+  background-color: var(--ds-surface-card);
+  cursor: text;
+  transition:
+    border-color var(--ds-duration-fast) var(--ds-ease-standard),
+    box-shadow var(--ds-duration-fast) var(--ds-ease-standard);
+}
+
+[data-shape='sharp'] .ds-chip-input {
+  border-radius: 4px;
+}
+
+.ds-chip-input:focus-within {
+  border-color: var(--ds-surface-strong);
+  box-shadow: 0 0 0 2px rgba(24, 24, 27, 0.12);
+}
+
+.ds-chip-input__field {
+  flex: 1;
+  min-width: 130px;
+  height: calc(30px * var(--ds-density-scale));
+  border: none;
+  background: transparent;
+  color: var(--ds-ink-primary);
+  font-family: var(--ds-font-sans);
+  font-size: 13px;
+  outline: none;
+}
+
+.ds-chip-input__field::placeholder {
+  color: var(--ds-ink-muted);
+}
+
+/* Overflow Collapsible */
+[data-chip-overflow='hidden'] {
+  display: none;
+}

@@ -1,0 +1,506 @@
+/* ==========================================================================
+   COMPONENT: CAROUSEL (MD3 Complete + SuperSet Extensions)
+   Inclui:
+   1. Base Stage, Track com Scroll-Snap & Mouse Drag Physics
+   2. Multi-browse Carousel (Large + Medium + Small dinâmicos)
+   3. Uncontained Carousel (Uniforme edge-to-edge)
+   4. Hero Carousel (Left-aligned & Center-aligned)
+   5. Full-screen Carousel (100% com scroll-snap-stop)
+   6. Controles Desktop/Teclado, Pill Dots, Progress Track, Autoplay & Thumbnails
+   ========================================================================== */
+
+/* --------------------------------------------------------------------------
+   1. CONTAINER BASE & TRACK
+   -------------------------------------------------------------------------- */
+.ds-carousel {
+  --_gap: 12px;
+  --_slide-radius: var(--ds-radius-xl);
+  --_height: calc(260px * var(--ds-density-scale));
+
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  width: 100%;
+}
+
+[data-shape='rounded'] .ds-carousel {
+  --_slide-radius: var(--ds-radius-md);
+}
+
+[data-shape='sharp'] .ds-carousel {
+  --_slide-radius: 4px;
+}
+
+.ds-carousel__stage {
+  position: relative;
+  width: 100%;
+}
+
+.ds-carousel__track {
+  position: relative;
+  display: flex;
+  align-items: stretch;
+  gap: var(--_gap);
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  scroll-behavior: smooth;
+  scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
+  cursor: grab;
+  padding: 2px;
+}
+
+.ds-carousel__track::-webkit-scrollbar {
+  display: none;
+}
+
+.ds-carousel__track.is-dragging {
+  scroll-snap-type: none;
+  scroll-behavior: auto;
+  cursor: grabbing;
+  user-select: none;
+}
+
+.ds-carousel__track:focus-visible {
+  outline: var(--ds-focus-ring-width) solid var(--ds-focus-ring-color);
+  outline-offset: 2px;
+  border-radius: var(--_slide-radius);
+}
+
+/* Botões Laterais de Navegação (Desktop & Acessibilidade) */
+.ds-carousel__arrow {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  z-index: 4;
+  background-color: rgba(255, 255, 255, 0.92);
+  border: 1px solid var(--ds-border-subtle);
+  box-shadow: var(--ds-shadow-2);
+  backdrop-filter: blur(6px);
+  transition:
+    opacity var(--ds-duration-fast) var(--ds-ease-standard),
+    transform var(--ds-duration-fast) var(--ds-ease-spring);
+}
+
+.ds-carousel__arrow--prev {
+  left: 12px;
+}
+
+.ds-carousel__arrow--next {
+  right: 12px;
+}
+
+.ds-carousel__arrow:disabled {
+  opacity: 0;
+  pointer-events: none;
+}
+
+/* Slide Base */
+.ds-carousel__slide {
+  position: relative;
+  flex: 0 0 auto;
+  height: var(--_height);
+  border-radius: var(--_slide-radius);
+  border: 1px solid var(--ds-border-subtle);
+  background-color: var(--ds-neutral-150);
+  overflow: hidden;
+  scroll-snap-align: start;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  user-select: none;
+  transition:
+    width 280ms var(--ds-ease-standard),
+    flex-basis 280ms var(--ds-ease-standard),
+    transform var(--ds-duration-fast) var(--ds-ease-standard),
+    border-color var(--ds-duration-fast) var(--ds-ease-standard);
+}
+
+/* Texturas neutras variadas para distinguir slides sem precisar de cores */
+.ds-carousel__slide[data-pattern='dots'] {
+  background-color: var(--ds-neutral-150);
+  background-image: radial-gradient(var(--ds-neutral-400) 1.2px, transparent 1.2px);
+  background-size: 16px 16px;
+}
+
+.ds-carousel__slide[data-pattern='grid'] {
+  background-color: var(--ds-neutral-100);
+  background-image:
+    linear-gradient(to right, var(--ds-neutral-200) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--ds-neutral-200) 1px, transparent 1px);
+  background-size: 24px 24px;
+}
+
+.ds-carousel__slide[data-pattern='stripes'] {
+  background-color: var(--ds-neutral-200);
+  background-image: repeating-linear-gradient(
+    -45deg,
+    transparent,
+    transparent 10px,
+    rgba(24, 24, 27, 0.04) 10px,
+    rgba(24, 24, 27, 0.04) 20px
+  );
+}
+
+.ds-carousel__slide[data-pattern='dark'] {
+  background-color: var(--ds-neutral-800);
+  color: var(--ds-neutral-0);
+  border-color: var(--ds-neutral-800);
+}
+
+.ds-carousel__art {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--ds-ink-muted);
+  opacity: 0.45;
+  pointer-events: none;
+}
+
+.ds-carousel__slide[data-pattern='dark'] .ds-carousel__art {
+  color: var(--ds-neutral-400);
+}
+
+.ds-carousel__caption {
+  position: relative;
+  z-index: 2;
+  padding: 28px 18px 16px;
+  background: linear-gradient(to top, rgba(9, 9, 11, 0.72), transparent);
+  color: var(--ds-neutral-0);
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  transition: opacity var(--ds-duration-fast) var(--ds-ease-standard);
+}
+
+.ds-carousel__title {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 700;
+  letter-spacing: -0.015em;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.ds-carousel__subtitle {
+  margin: 0;
+  font-size: 12px;
+  opacity: 0.86;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* --------------------------------------------------------------------------
+   2. VARIANTES DE LAYOUT MD3
+   -------------------------------------------------------------------------- */
+
+/* 2.1 Multi-browse Carousel (Large + Medium + Small dinâmicos) */
+.ds-carousel--multi-browse .ds-carousel__slide {
+  width: 112px;
+  cursor: pointer;
+}
+
+.ds-carousel--multi-browse .ds-carousel__slide.is-large {
+  width: clamp(240px, 46%, 400px);
+}
+
+.ds-carousel--multi-browse .ds-carousel__slide.is-medium {
+  width: clamp(140px, 24%, 210px);
+}
+
+.ds-carousel--multi-browse .ds-carousel__slide.is-small {
+  width: clamp(68px, 11%, 96px);
+}
+
+.ds-carousel--multi-browse .ds-carousel__slide.is-small .ds-carousel__caption {
+  opacity: 0;
+}
+
+/* Mídia pura para slides de e-commerce / vitrines fotográficas */
+.ds-carousel__slide--media {
+  border: none;
+  background-color: var(--ds-surface-elevated);
+}
+
+.ds-carousel__slide--media img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+/* Compact Horizontal Multi-browse (ideal para containers mobile ~320px) */
+.ds-carousel--compact {
+  --_gap: 8px;
+  --_slide-radius: 16px;
+  --_height: 152px;
+  gap: 0;
+}
+
+.ds-carousel--compact .ds-carousel__track {
+  padding: 0;
+}
+
+.ds-carousel--compact.ds-carousel--multi-browse .ds-carousel__slide.is-large {
+  width: clamp(178px, 62%, 230px);
+}
+
+.ds-carousel--compact.ds-carousel--multi-browse .ds-carousel__slide.is-medium {
+  width: clamp(72px, 24%, 108px);
+}
+
+.ds-carousel--compact.ds-carousel--multi-browse .ds-carousel__slide.is-small {
+  width: clamp(44px, 14%, 64px);
+}
+
+/* Vertical Multi-browse Carousel (Tablet / Expanded Lookbook Hierarchy) */
+.ds-carousel--vertical {
+  --_gap: 8px;
+  --_slide-radius: 16px;
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 auto;
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  gap: 0;
+}
+
+.ds-carousel--vertical .ds-carousel__stage {
+  position: relative;
+  flex: 1 1 auto;
+  width: 100%;
+  height: 100%;
+  min-height: 280px;
+}
+
+.ds-carousel--vertical .ds-carousel__track {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  overflow-x: hidden;
+  overflow-y: auto;
+  scroll-snap-type: y mandatory;
+  padding: 0;
+  gap: var(--_gap);
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+.ds-carousel--vertical .ds-carousel__track::-webkit-scrollbar {
+  display: none;
+}
+
+.ds-carousel--vertical .ds-carousel__slide {
+  flex: 0 0 auto;
+  width: 100%;
+  height: 76px;
+  transition:
+    height 280ms var(--ds-ease-standard),
+    flex-basis 280ms var(--ds-ease-standard),
+    border-color var(--ds-duration-fast) var(--ds-ease-standard);
+}
+
+.ds-carousel--vertical.ds-carousel--multi-browse .ds-carousel__slide.is-large {
+  width: 100%;
+  height: calc((100% - 16px) * 0.585);
+  min-height: 220px;
+}
+
+.ds-carousel--vertical.ds-carousel--multi-browse .ds-carousel__slide.is-medium {
+  width: 100%;
+  height: calc((100% - 16px) * 0.27);
+  min-height: 108px;
+}
+
+.ds-carousel--vertical.ds-carousel--multi-browse .ds-carousel__slide.is-small {
+  width: 100%;
+  height: calc((100% - 16px) * 0.145);
+  min-height: 64px;
+}
+
+/* 2.2 Uncontained Carousel (Uniforme contínuo) */
+.ds-carousel--uncontained .ds-carousel__slide {
+  width: clamp(200px, 30%, 268px);
+}
+
+/* 2.3 Hero Carousel (Left-aligned & Center-aligned) */
+.ds-carousel--hero-left .ds-carousel__slide {
+  width: clamp(88px, 18%, 140px);
+  cursor: pointer;
+}
+
+.ds-carousel--hero-left .ds-carousel__slide.is-active {
+  width: clamp(260px, 72%, 680px);
+}
+
+.ds-carousel--hero-left .ds-carousel__slide:not(.is-active) .ds-carousel__caption {
+  opacity: 0;
+}
+
+.ds-carousel--hero-center .ds-carousel__slide {
+  scroll-snap-align: center;
+  width: clamp(92px, 16%, 140px);
+  cursor: pointer;
+}
+
+.ds-carousel--hero-center .ds-carousel__slide.is-active {
+  width: clamp(260px, 60%, 560px);
+}
+
+.ds-carousel--hero-center .ds-carousel__slide:not(.is-active) .ds-carousel__caption {
+  opacity: 0.35;
+}
+
+/* 2.4 Full-screen Carousel */
+.ds-carousel--fullscreen {
+  --_height: calc(300px * var(--ds-density-scale));
+}
+
+.ds-carousel--fullscreen .ds-carousel__slide {
+  width: 100%;
+  scroll-snap-stop: always;
+}
+
+/* --------------------------------------------------------------------------
+   3. INDICADORES, CONTROLES & THUMBNAILS (SuperSet)
+   -------------------------------------------------------------------------- */
+.ds-carousel__controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.ds-carousel__dots {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.ds-carousel__dot {
+  width: 8px;
+  height: 8px;
+  padding: 0;
+  border: none;
+  border-radius: var(--ds-radius-pill);
+  background-color: var(--ds-neutral-300);
+  cursor: pointer;
+  transition:
+    width 240ms var(--ds-ease-spring),
+    background-color var(--ds-duration-fast) var(--ds-ease-standard);
+}
+
+.ds-carousel__dot:hover {
+  background-color: var(--ds-neutral-500);
+}
+
+.ds-carousel__dot.is-active {
+  width: 24px;
+  background-color: var(--ds-surface-strong);
+}
+
+.ds-carousel__dot:focus-visible {
+  outline: var(--ds-focus-ring-width) solid var(--ds-focus-ring-color);
+  outline-offset: 2px;
+}
+
+.ds-carousel__meta-group {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.ds-carousel__counter {
+  font-family: var(--ds-font-mono);
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--ds-ink-secondary);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Barra de progresso contínua sincronizada ao scroll */
+.ds-carousel__progress {
+  width: 100%;
+  height: 3px;
+  border-radius: var(--ds-radius-pill);
+  background-color: var(--ds-neutral-200);
+  overflow: hidden;
+}
+
+.ds-carousel__progress-bar {
+  height: 100%;
+  width: var(--_scroll-pct, 0%);
+  background-color: var(--ds-surface-strong);
+  border-radius: var(--ds-radius-pill);
+  transition: width 120ms linear;
+}
+
+/* Thumbnail Strip Sincronizada */
+.ds-carousel__thumbs {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  overflow-x: auto;
+  padding: 2px;
+  scrollbar-width: none;
+}
+
+.ds-carousel__thumbs::-webkit-scrollbar {
+  display: none;
+}
+
+.ds-carousel__thumb {
+  position: relative;
+  width: 64px;
+  height: 44px;
+  padding: 0;
+  border: 2px solid transparent;
+  border-radius: var(--ds-radius-sm);
+  background-color: var(--ds-neutral-150);
+  color: var(--ds-ink-secondary);
+  font-family: var(--ds-font-mono);
+  font-size: 11px;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  cursor: pointer;
+  opacity: 0.65;
+  transition:
+    opacity var(--ds-duration-fast) var(--ds-ease-standard),
+    border-color var(--ds-duration-fast) var(--ds-ease-standard),
+    transform var(--ds-duration-fast) var(--ds-ease-spring);
+}
+
+.ds-carousel__thumb:hover {
+  opacity: 0.9;
+}
+
+.ds-carousel__thumb.is-active {
+  opacity: 1;
+  border-color: var(--ds-surface-strong);
+  background-color: var(--ds-surface-tonal);
+  color: var(--ds-ink-primary);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ds-carousel__track {
+    scroll-behavior: auto;
+  }
+  .ds-carousel__slide,
+  .ds-carousel__dot,
+  .ds-carousel__progress-bar {
+    transition-duration: 0.01ms !important;
+  }
+}

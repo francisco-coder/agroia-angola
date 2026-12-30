@@ -1,0 +1,375 @@
+/* ==========================================================================
+   COMPONENT: SEARCH (MD3 Complete + SuperSet Extensions)
+   Inclui:
+   1. MD3 Search Bar (Leading/Trailing icons, Avatar, Clear, Loading)
+   2. MD3 Docked Search View (Recentes removíveis, Escopo, Highlight <mark>)
+   3. MD3 Full-screen Search View (Overlay Mobile/Focus)
+   4. Spotlight / Command Palette (Ctrl+K + Teclado ↑↓ Enter)
+   5. Expandable Compact Search (Icon -> Input em Toolbars)
+   ========================================================================== */
+
+/* --------------------------------------------------------------------------
+   1. SEARCH BAR & DOCKED SEARCH VIEW (.ds-search)
+   -------------------------------------------------------------------------- */
+.ds-search {
+  position: relative;
+  width: 100%;
+  max-width: 560px;
+  font-family: var(--ds-font-sans);
+}
+
+.ds-search__bar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: calc(50px * var(--ds-density-scale));
+  padding: 0 10px 0 14px;
+  border: 1px solid transparent;
+  border-radius: var(--ds-btn-shape-radius);
+  background-color: var(--ds-neutral-150);
+  color: var(--ds-ink-primary);
+  transition:
+    background-color var(--ds-duration-fast) var(--ds-ease-standard),
+    border-color var(--ds-duration-fast) var(--ds-ease-standard),
+    box-shadow var(--ds-duration-fast) var(--ds-ease-standard),
+    border-radius var(--ds-duration-fast) var(--ds-ease-standard);
+}
+
+.ds-search__bar:hover {
+  background-color: var(--ds-neutral-200);
+}
+
+.ds-search.is-open .ds-search__bar,
+.ds-search__bar:focus-within {
+  background-color: var(--ds-surface-card);
+  border-color: var(--ds-border-default);
+  box-shadow: var(--ds-shadow-2);
+}
+
+/* Quando Docked View está aberto, conecta visualmente topo e painel */
+.ds-search--docked.is-open .ds-search__bar {
+  border-radius: var(--ds-radius-lg) var(--ds-radius-lg) 0 0;
+  border-bottom-color: var(--ds-border-subtle);
+  box-shadow: none;
+}
+
+[data-shape='sharp'] .ds-search--docked.is-open .ds-search__bar {
+  border-radius: 4px 4px 0 0;
+}
+
+.ds-search__input {
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  border: none;
+  background: transparent;
+  color: var(--ds-ink-primary);
+  font-family: var(--ds-font-sans);
+  font-size: 14px;
+  outline: none;
+}
+
+.ds-search__input::placeholder {
+  color: var(--ds-ink-muted);
+}
+
+.ds-search__clear {
+  display: none;
+}
+
+.ds-search.has-value .ds-search__clear {
+  display: inline-flex;
+}
+
+.ds-search__spinner {
+  display: none;
+  width: 16px;
+  height: 16px;
+  border: 2px solid var(--ds-neutral-300);
+  border-top-color: var(--ds-surface-strong);
+  border-radius: 50%;
+  animation: ds-search-spin 650ms linear infinite;
+  flex-shrink: 0;
+}
+
+.ds-search.is-loading .ds-search__spinner {
+  display: inline-block;
+}
+
+@keyframes ds-search-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* Docked View Panel */
+.ds-search__panel {
+  position: absolute;
+  top: 100%;
+  left: 0;
+  right: 0;
+  z-index: 60;
+  background-color: var(--ds-surface-card);
+  border: 1px solid var(--ds-border-default);
+  border-top: none;
+  border-radius: 0 0 var(--ds-radius-lg) var(--ds-radius-lg);
+  box-shadow: var(--ds-shadow-3);
+  max-height: 360px;
+  overflow-y: auto;
+  display: none;
+  flex-direction: column;
+}
+
+[data-shape='sharp'] .ds-search__panel {
+  border-radius: 0 0 4px 4px;
+}
+
+.ds-search.is-open .ds-search__panel {
+  display: flex;
+}
+
+.ds-search__scopes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding: 10px 12px 8px;
+  border-bottom: 1px solid var(--ds-border-subtle);
+}
+
+.ds-search__section-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 14px 4px;
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--ds-ink-muted);
+}
+
+.ds-search__list {
+  display: flex;
+  flex-direction: column;
+  padding: 4px 6px 8px;
+  gap: 2px;
+}
+
+.ds-search__item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  width: 100%;
+  min-height: calc(38px * var(--ds-density-scale));
+  padding: 6px 10px;
+  border: none;
+  border-radius: var(--ds-radius-xs);
+  background: transparent;
+  color: var(--ds-ink-primary);
+  font-family: var(--ds-font-sans);
+  font-size: 13px;
+  text-align: left;
+  cursor: pointer;
+  transition: background-color var(--ds-duration-fast) var(--ds-ease-standard);
+}
+
+.ds-search__item:hover,
+.ds-search__item.is-highlighted {
+  background-color: var(--ds-neutral-150);
+  outline: none;
+}
+
+.ds-search__item-start {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+.ds-search__item-meta {
+  font-size: 11px;
+  color: var(--ds-ink-muted);
+  flex-shrink: 0;
+}
+
+.ds-search__item mark {
+  background-color: var(--ds-surface-tonal-active);
+  color: var(--ds-ink-primary);
+  font-weight: 700;
+  border-radius: 2px;
+  padding: 0 2px;
+}
+
+.ds-search__empty {
+  padding: 24px 16px;
+  text-align: center;
+  font-size: 13px;
+  color: var(--ds-ink-muted);
+}
+
+/* --------------------------------------------------------------------------
+   2. FULL-SCREEN SEARCH VIEW (MD3 MOBILE / FOCUS)
+   -------------------------------------------------------------------------- */
+.ds-search-fullscreen {
+  position: fixed;
+  inset: 0;
+  z-index: 130;
+  background-color: var(--ds-surface-card);
+  display: flex;
+  flex-direction: column;
+  opacity: 0;
+  pointer-events: none;
+  transform: translateY(12px);
+  transition:
+    opacity var(--ds-duration-normal) var(--ds-ease-standard),
+    transform var(--ds-duration-normal) var(--ds-ease-standard);
+}
+
+.ds-search-fullscreen.is-open {
+  opacity: 1;
+  pointer-events: auto;
+  transform: translateY(0);
+}
+
+.ds-search-fullscreen__bar {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 60px;
+  padding: 8px 16px;
+  border-bottom: 1px solid var(--ds-border-subtle);
+}
+
+.ds-search-fullscreen__body {
+  flex: 1;
+  overflow-y: auto;
+  max-width: 720px;
+  width: 100%;
+  margin: 0 auto;
+  padding: 8px 12px 24px;
+}
+
+/* --------------------------------------------------------------------------
+   3. COMMAND PALETTE / SPOTLIGHT (Ctrl+K — SuperSet)
+   -------------------------------------------------------------------------- */
+.ds-spotlight-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 140;
+  padding: 12vh 16px 24px;
+  background-color: rgba(9, 9, 11, 0.44);
+  backdrop-filter: blur(3px);
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity var(--ds-duration-fast) var(--ds-ease-standard);
+}
+
+.ds-spotlight-overlay.is-open {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.ds-spotlight {
+  width: 100%;
+  max-width: 580px;
+  background-color: var(--ds-surface-card);
+  border: 1px solid var(--ds-border-subtle);
+  border-radius: var(--ds-radius-lg);
+  box-shadow: var(--ds-shadow-4);
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  transform: scale(0.96) translateY(-8px);
+  transition: transform var(--ds-duration-normal) var(--ds-ease-spring);
+}
+
+.ds-spotlight-overlay.is-open .ds-spotlight {
+  transform: scale(1) translateY(0);
+}
+
+.ds-spotlight__head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 16px;
+  border-bottom: 1px solid var(--ds-border-subtle);
+}
+
+.ds-spotlight__results {
+  max-height: 320px;
+  overflow-y: auto;
+}
+
+.ds-spotlight__foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 8px 14px;
+  border-top: 1px solid var(--ds-border-subtle);
+  background-color: var(--ds-neutral-50);
+  font-size: 11px;
+  color: var(--ds-ink-muted);
+}
+
+.ds-kbd {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 5px;
+  border: 1px solid var(--ds-border-default);
+  border-radius: 4px;
+  background-color: var(--ds-surface-card);
+  font-family: var(--ds-font-mono);
+  font-size: 10px;
+  font-weight: 600;
+  color: var(--ds-ink-secondary);
+}
+
+/* --------------------------------------------------------------------------
+   4. EXPANDABLE COMPACT SEARCH (Toolbar — SuperSet)
+   -------------------------------------------------------------------------- */
+.ds-search-expandable {
+  display: inline-flex;
+  align-items: center;
+  height: calc(40px * var(--ds-density-scale));
+  width: calc(40px * var(--ds-density-scale));
+  padding: 0;
+  border: 1px solid transparent;
+  border-radius: var(--ds-btn-shape-radius);
+  background-color: transparent;
+  overflow: hidden;
+  transition:
+    width 240ms var(--ds-ease-standard),
+    background-color var(--ds-duration-fast) var(--ds-ease-standard),
+    border-color var(--ds-duration-fast) var(--ds-ease-standard);
+}
+
+.ds-search-expandable.is-expanded {
+  width: 260px;
+  padding-inline-end: 8px;
+  background-color: var(--ds-surface-card);
+  border-color: var(--ds-border-strong);
+  box-shadow: 0 0 0 2px rgba(24, 24, 27, 0.1);
+}
+
+.ds-search-expandable__input {
+  flex: 1;
+  min-width: 0;
+  border: none;
+  background: transparent;
+  color: var(--ds-ink-primary);
+  font-family: var(--ds-font-sans);
+  font-size: 13px;
+  outline: none;
+  opacity: 0;
+  transition: opacity var(--ds-duration-fast) var(--ds-ease-standard);
+}
+
+.ds-search-expandable.is-expanded .ds-search-expandable__input {
+  opacity: 1;
+}

@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="pt-AO" data-density="default" data-shape="pill">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>AgroIA Angola — Assistente Agrícola, Cálculos &amp; Território</title>
+    <link rel="stylesheet" href="/static/styles/tokens.css" />
+    <link rel="stylesheet" href="/static/styles/base.css" />
+    <link rel="stylesheet" href="/static/styles/components/button.css" />
+    <link rel="stylesheet" href="/static/styles/components/badge.css" />
+    <link rel="stylesheet" href="/static/styles/components/card.css" />
+    <link rel="stylesheet" href="/static/styles/components/carousel.css" />
+    <link rel="stylesheet" href="/static/styles/components/chip.css" />
+    <link rel="stylesheet" href="/static/styles/components/list.css" />
+    <link rel="stylesheet" href="/static/styles/components/menu.css" />
+    <link rel="stylesheet" href="/static/styles/components/navigation.css" />
+    <link rel="stylesheet" href="/static/styles/components/search.css" />
+    <link rel="stylesheet" href="/static/styles/components/chat.css" />
+    <link rel="stylesheet" href="/static/styles/components/progress.css" />
+    <link rel="stylesheet" href="/static/styles/components/snackbar.css" />
+    <link rel="stylesheet" href="/static/styles/components/jobseeker.css" />
+    <link rel="stylesheet" href="/static/styles/agroia.css" />
+  </head>
+  <body>
+    <div id="agroia-app" class="ds-jb-shell ds-jb-shell--fullscreen" data-theme="sage"></div>
+
+    <script src="/static/scripts/components/button.js" defer></script>
+    <script src="/static/scripts/components/carousel.js" defer></script>
+    <script src="/static/scripts/components/menu.js" defer></script>
+    <script src="/static/scripts/components/progress.js" defer></script>
+    <script src="/static/scripts/components/snackbar.js" defer></script>
+    <script src="/static/scripts/agroia-app.js" defer></script>
+    <script defer>
+      document.addEventListener('DOMContentLoaded', () => {
+        const root = document.getElementById('agroia-app');
+        window.AgroIAApp.mount(root, {
+          extraRailFooterHtml: `
+            <div class="jb-rail-dock">
+              <select id="sel-agro-theme" class="jb-rail-dock__select" aria-label="Tema visual">
+                <option value="sage" selected>Botanical Sage</option>
+                <option value="atelier-iris">Atelier Iris</option>
+                <option value="reply-lilac">Reply Lilac</option>
+                <option value="lavender">Lavender</option>
+                <option value="neutral">Neutro</option>
+              </select>
+              <button type="button" id="btn-agro-theme-cycle" class="ds-icon-btn ds-icon-btn--tonal ds-icon-btn--sm" title="Alternar tema visual" aria-label="Alternar tema visual">
+                <svg class="ds-icon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="5"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
+              </button>
+            </div>
+          `,
+        });
+
+        const themes = ['sage', 'atelier-iris', 'reply-lilac', 'lavender', 'neutral'];
+        const sel = document.getElementById('sel-agro-theme');
+        sel?.addEventListener('change', (e) => {
+          root.setAttribute('data-theme', e.target.value);
+        });
+        document.getElementById('btn-agro-theme-cycle')?.addEventListener('click', () => {
+          const cur = root.getAttribute('data-theme') || 'sage';
+          const next = themes[(themes.indexOf(cur) + 1) % themes.length];
+          root.setAttribute('data-theme', next);
+          if (sel) sel.value = next;
+          window.DSSnackbar?.show?.({ message: `Tema alterado: ${next}`, duration: 1800 });
+        });
+      });
+    </script>
+  </body>
+</html>
