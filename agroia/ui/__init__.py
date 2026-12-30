@@ -1,5 +1,5 @@
-"""Interface da AgroIA Angola (protótipo Gradio)."""
+"""Interface web da AgroIA Angola (FastAPI + Design System MD3 Expressive)."""
 
-from agroia.ui.app import create_app, main
+from agroia.ui.web import create_web_app, run_web_server
 
-__all__ = ["create_app", "main"]
+__all__ = ["create_web_app", "run_web_server"]
